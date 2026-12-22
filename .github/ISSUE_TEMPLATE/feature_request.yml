@@ -1,0 +1,54 @@
+name: Feature request
+description: Suggest an improvement that keeps FILE XTRACTOR local-first
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please keep proposals compatible with the project constraint: no required network access at runtime.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior you would like. Mention alternatives you considered.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Authentication / login
+        - Privacy gate / permissions
+        - Secure Vault
+        - Search / indexing
+        - Gallery / preview
+        - Persons / face features
+        - Frontend UI
+        - Backend API
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Privacy, security, or performance trade-offs
+      description: Note any new dependencies, storage, or crypto changes this would require.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and discussions for duplicates.
+          required: true
+        - label: This feature can work fully offline.
+          required: true

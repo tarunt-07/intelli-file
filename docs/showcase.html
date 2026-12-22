@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FILE XTRACTOR · Interactive Showcase</title>
+<style>
+  :root { color-scheme: dark; --line: rgba(255,255,255,.1); --soft: rgba(255,255,255,.42); }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    padding: 28px 18px 44px; color: #f4f4f5;
+    background:
+      radial-gradient(circle at 76% 12%, rgba(255,255,255,.06), transparent 30%),
+      radial-gradient(circle at 16% 88%, rgba(255,255,255,.04), transparent 32%),
+      linear-gradient(145deg, #0a0a0b, #030304 58%, #08080a);
+    font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .top { width: 100%; max-width: 980px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #f4f4f5; color: #0a0a0b; font-weight: 800; font-size: 13px; }
+  .brand-name { font-size: 12px; font-weight: 600; letter-spacing: .16em; color: rgba(255,255,255,.62); }
+  .tabs { display: flex; gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); }
+  .tabs button { border: 0; background: transparent; color: var(--soft); font-size: 10.5px; font-weight: 600; padding: 7px 12px; border-radius: 9px; cursor: pointer; }
+  .tabs button.active { background: #f4f4f5; color: #0a0a0b; }
+  .tabs button:disabled { opacity: .35; cursor: not-allowed; }
+  .stage { width: 100%; max-width: 980px; position: relative; }
+  .scene { display: none; }
+  .scene.active { display: block; animation: rise .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(9px); } }
+
+  /* Loader */
+  .loader { display: grid; justify-items: center; text-align: center; padding: 46px 0 30px; }
+  .orb { position: relative; width: 148px; height: 148px; display: grid; place-items: center; margin-bottom: 14px; }
+  .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.16); animation: ring 2.8s cubic-bezier(.2,.6,.3,1) infinite; }
+  .ring.r2 { inset: 17px; animation-delay: .45s; }
+  .ring.r3 { inset: 34px; animation-delay: .9s; }
+  .core { position: relative; z-index: 1; width: 74px; height: 74px; display: grid; place-items: center; border-radius: 22px; border: 1px solid rgba(255,255,255,.16); background: linear-gradient(160deg,#1b1b1e,#09090a); box-shadow: 0 0 0 8px rgba(255,255,255,.022), 0 22px 60px rgba(0,0,0,.65); animation: float 3.6s ease-in-out infinite; }
+  @keyframes ring { 0% { transform: scale(.74); opacity: .55; } 100% { transform: scale(1.08); opacity: 0; } }
+  @keyframes float { 50% { transform: translateY(-5px); } }
+  .eyebrow { font-size: 9px; font-weight: 600; letter-spacing: .2em; color: rgba(255,255,255,.34); }
+  .loader h1 { margin: 12px 0 4px; font-size: 27px; font-weight: 500; letter-spacing: -.035em; }
+  .step { min-height: 18px; font-size: 11.5px; color: var(--soft); }
+  .progress { width: 260px; max-width: 78%; height: 3px; margin: 16px 0; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .progress span { display: block; width: 42%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); animation: scan 1.35s ease-in-out infinite; }
+  @keyframes scan { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .chip { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.032); font-size: 9.5px; color: rgba(255,255,255,.52); }
+
+  /* Cards */
+  .card { border: 1px solid rgba(255,255,255,.11); border-radius: 22px; background: rgba(16,16,18,.86); box-shadow: 0 40px 110px rgba(0,0,0,.66), inset 0 1px rgba(255,255,255,.05); overflow: hidden; backdrop-filter: blur(30px); }
+  .card-head { padding: 24px 28px 16px; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.05); font-size: 8px; font-weight: 600; letter-spacing: .14em; color: rgba(255,255,255,.6); }
+  .card-head h2 { margin: 13px 0 6px; font-size: 25px; font-weight: 500; letter-spacing: -.035em; }
+  .card-head p { margin: 0; max-width: 620px; font-size: 11px; line-height: 1.7; color: var(--soft); }
+  .card-body { padding: 18px 28px; display: grid; gap: 18px; }
+  .label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 9px; }
+  .label span { font-size: 9px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.48); }
+  .label small { font-size: 9px; color: rgba(255,255,255,.28); }
+  .sections { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .section { display: flex; gap: 10px; padding: 12px; border-radius: 13px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.025); }
+  .section b { display: block; font-size: 11px; font-weight: 600; color: rgba(255,255,255,.88); }
+  .section p { margin: 3px 0 0; font-size: 9.5px; line-height: 1.55; color: rgba(255,255,255,.38); }
+  .ico { width: 30px; height: 30px; flex-shrink: 0; display: grid; place-items: center; border-radius: 9px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.05); font-size: 13px; color: rgba(255,255,255,.75); }
+  .perms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .perm { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.02); }
+  .perm.on { border-color: rgba(255,255,255,.15); background: rgba(255,255,255,.05); }
+  .perm-copy { flex: 1; min-width: 0; }
+  .perm-copy b { display: block; font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,.85); }
+  .perm-copy small { display: block; margin-top: 2px; font-size: 9px; line-height: 1.45; color: rgba(255,255,255,.36); }
+  .switch { width: 38px; height: 22px; flex-shrink: 0; position: relative; border-radius: 999px; border: 1px solid rgba(255,255,255,.13); background: rgba(0,0,0,.36); cursor: pointer; transition: .2s; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.46); transition: .2s cubic-bezier(.2,.8,.2,1); }
+  .switch.on { background: #f4f4f5; border-color: #f4f4f5; }
+  .switch.on::after { left: 18px; background: #0a0a0b; }
+  .card-foot { padding: 14px 28px 18px; border-top: 1px solid rgba(255,255,255,.07); background: rgba(0,0,0,.24); display: grid; gap: 10px; }
+  .agree { display: flex; align-items: flex-start; gap: 9px; font-size: 10px; line-height: 1.55; color: rgba(255,255,255,.52); cursor: pointer; user-select: none; }
+  .agree input { position: absolute; opacity: 0; }
+  .box { width: 17px; height: 17px; flex-shrink: 0; display: grid; place-items: center; border-radius: 5px; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.32); color: transparent; font-size: 11px; }
+  .agree.checked .box { background: #f4f4f5; border-color: #f4f4f5; color: #0a0a0b; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .note { font-size: 9px; color: rgba(255,255,255,.26); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 16px; border: 0; border-radius: 11px; background: #f4f4f5; color: #09090b; font-size: 11px; font-weight: 600; cursor: pointer; transition: .18s; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+  .btn:hover:not(:disabled) { background: #fff; transform: translateY(-1px); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.ghost { background: rgba(255,255,255,.06); color: #fff; border: 1px solid rgba(255,255,255,.12); box-shadow: none; }
+  .success { text-align: center; padding: 30px 20px; display: grid; justify-items: center; gap: 8px; }
+  .success .check { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 15px; border: 1px solid rgba(52,211,153,.28); background: rgba(52,211,153,.1); color: #34d399; font-size: 24px; }
+  .success h2 { margin: 4px 0 0; font-size: 20px; font-weight: 600; }
+  .success p { margin: 0; max-width: 360px; font-size: 10.5px; line-height: 1.6; color: var(--soft); }
+
+  /* Vault scene */
+  .vault-wrap { display: grid; place-items: center; padding: 14px 0; }
+  .vault { width: min(420px, 100%); border: 1px solid rgba(255,255,255,.12); border-radius: 20px; background: rgba(20,20,22,.9); box-shadow: 0 32px 90px rgba(0,0,0,.6); padding: 26px 24px 20px; }
+  .vault .lock { width: 52px; height: 52px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 15px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); font-size: 21px; }
+  .vault h2 { margin: 0 0 5px; text-align: center; font-size: 17px; font-weight: 600; }
+  .vault .sub { margin: 0 0 16px; text-align: center; font-size: 10.5px; line-height: 1.55; color: var(--soft); }
+  .file { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; padding: 9px 10px; border-radius: 11px; border: 1px solid rgba(255,255,255,.08); background: rgba(0,0,0,.3); }
+  .file .fi { width: 28px; height: 28px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: rgba(255,255,255,.05); font-size: 12px; }
+  .file b { display: block; font-size: 10.5px; font-weight: 500; }
+  .file small { display: block; margin-top: 1px; font-size: 8.5px; color: rgba(255,255,255,.32); }
+  .field { position: relative; display: flex; align-items: center; }
+  .field input { width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.1); background: rgba(0,0,0,.34); color: #fff; font-size: 12px; outline: none; }
+  .field input:focus { border-color: rgba(255,255,255,.32); box-shadow: 0 0 0 3px rgba(255,255,255,.045); }
+  .field input::placeholder { color: rgba(255,255,255,.24); }
+  .vault .btn { width: 100%; margin-top: 12px; }
+  .msg { min-height: 17px; margin-top: 10px; text-align: center; font-size: 9.5px; line-height: 1.45; color: var(--soft); }
+  .msg.error { color: #fda4af; }
+  .dots { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 10px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.18); }
+  .dots i.live { background: rgba(255,255,255,.6); }
+  .dots span { margin-left: 5px; font-size: 9px; color: rgba(255,255,255,.3); }
+  .locked { text-align: center; padding: 14px 0; }
+  .locked .lock { border-color: rgba(244,63,94,.3); background: rgba(244,63,94,.09); color: #fda4af; }
+  .shake { animation: shake .32s ease; }
+  @keyframes shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+  .hint { text-align: center; margin-top: 14px; font-size: 9px; color: rgba(255,255,255,.26); }
+  .hint code { color: rgba(255,255,255,.6); background: rgba(255,255,255,.06); padding: 2px 5px; border-radius: 4px; }
+  .footer { margin-top: 22px; font-size: 9px; color: rgba(255,255,255,.24); text-align: center; }
+  @media (max-width: 760px) { .sections, .perms { grid-template-columns: 1fr; } .card-head, .card-body, .card-foot { padding-left: 18px; padding-right: 18px; } }
+  @media (prefers-reduced-motion: reduce) { .ring, .core, .progress span, .scene.active { animation: none !important; } }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">
+      <span class="brand-mark">X</span>
+      <span class="brand-name">FILE XTRACTOR · INTERACTIVE SHOWCASE</span>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Showcase scenes">
+      <button type="button" class="active" data-tab="privacy" role="tab">Privacy gate</button>
+      <button type="button" data-tab="vault" role="tab" id="vaultTab">Vault share</button>
+      <button type="button" data-tab="reset" role="tab">Reset</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <!-- Privacy scene -->
+    <section class="scene active" id="scene-privacy" aria-label="Privacy gate demo">
+      <div id="privacyLoader">
+        <div class="loader">
+          <div class="orb" aria-hidden="true">
+            <span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span>
+            <span class="core">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 7.6-7 9-4.1-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            </span>
+          </div>
+          <div class="eyebrow">FILE XTRACTOR · PRIVATE WORKSPACE</div>
+          <h1>Securing your workspace</h1>
+          <p class="step" id="loaderStep">Verifying your encrypted local database...</p>
+          <div class="progress" aria-hidden="true"><span></span></div>
+          <div class="chips">
+            <span class="chip">Offline only</span>
+            <span class="chip">AES-256-GCM</span>
+            <span class="chip">Argon2id</span>
+            <span class="chip">Zero telemetry</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="privacyCard" hidden>
+        <div class="card-head">
+          <span class="badge">PRIVACY &amp; DATA PROTECTION · v2026.1</span>
+          <h2>Your files stay yours.</h2>
+          <p>Here is exactly how FILE XTRACTOR stores your data, and what you allow it to do on this device. Everything runs locally — nothing is uploaded, synced, or tracked.</p>
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="label"><span>Our commitments</span><small>Policy v2026.1</small></div>
+            <div class="sections">
+              <article class="section"><span class="ico">S</span><div><b>100% offline by design</b><p>No telemetry, cloud sync, or external APIs. Your files never leave this machine.</p></div></article>
+              <article class="section"><span class="ico">L</span><div><b>Encrypted at rest</b><p>Vault files use AES-256-GCM with per-file keys and a PBKDF2-derived wrapping key.</p></div></article>
+              <article class="section"><span class="ico">K</span><div><b>Credentials protected</b><p>Argon2id password hashes and SHA-256 session token hashes only.</p></div></article>
+              <article class="section"><span class="ico">E</span><div><b>You control deletion</b><p>Deleting a vault item removes its blob and metadata; secure_delete is enabled.</p></div></article>
+            </div>
+          </div>
+          <div>
+            <div class="label"><span>Permissions you allow</span><small id="permCount">3 of 6 enabled</small></div>
+            <div class="perms" id="permList">
+              <div class="perm on" data-key="file_indexing"><span class="ico">F</span><div class="perm-copy"><b>Local file indexing</b><small>Build an on-device search index.</small></div><button class="switch on" type="button" role="switch" aria-checked="true" aria-label="Local file indexing"></button></div>
+              <div class="perm on" data-key="content_extraction"><span class="ico">D</span><div class="perm-copy"><b>Document text extraction</b><small>Read text and OCR for search.</small></div><button class="switch on" type="button" role="switch" aria-checked="true" aria-label="Document text extraction"></button></div>
+              <div class="perm" data-key="media_analysis"><span class="ico">M</span><div class="perm-copy"><b>Image &amp; media analysis</b><small>Local thumbnails and metadata.</small></div><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Image and media analysis"></button></div>
+              <div class="perm on" data-key="vault_storage"><span class="ico">V</span><div class="perm-copy"><b>Encrypted vault storage</b><small>Store AES-256-GCM encrypted files.</small></div><button class="switch on" type="button" role="switch" aria-checked="true" aria-label="Encrypted vault storage"></button></div>
+              <div class="perm" data-key="crash_diagnostics"><span class="ico">A</span><div class="perm-copy"><b>Local diagnostics</b><small>On-device logs for troubleshooting.</small></div><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Local diagnostics"></button></div>
+              <div class="perm" data-key="usage_insights"><span class="ico">U</span><div class="perm-copy"><b>Local usage insights</b><small>Private on-device statistics.</small></div><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Local usage insights"></button></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-foot">
+          <label class="agree" id="agreeLabel">
+            <input type="checkbox" id="agreeBox" />
+            <span class="box">✓</span>
+            <span>I have read and accept the <b>Privacy &amp; Data Protection Policy</b> and the permissions I selected.</span>
+          </label>
+          <div class="row">
+            <span class="note">Encrypted on-device · no cloud dependency</span>
+            <button class="btn" type="button" id="enterBtn" disabled>Accept &amp; enter workspace</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="privacyDone" hidden>
+        <div class="success">
+          <div class="check">✓</div>
+          <h2>Workspace unlocked</h2>
+          <p>Your consent and permissions were saved to the local database. The vault demo is now available.</p>
+          <button class="btn" type="button" id="goVault">Open vault share demo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vault scene -->
+    <section class="scene" id="scene-vault" aria-label="Vault share demo">
+      <div class="vault-wrap">
+        <div class="vault" id="vaultCard">
+          <div id="vaultUnlock">
+            <div class="lock" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h2>Enter Password to decrypt</h2>
+            <p class="sub">This file is encrypted. Enter the password you received from the sender to unlock and save it.</p>
+            <div class="file"><span class="fi">PDF</span><div><b>confidential-report.pdf</b><small>2.4 MB · encrypted with AES-256-GCM</small></div></div>
+            <form id="vaultForm" autocomplete="off">
+              <label for="pw" class="note">Password</label>
+              <div class="field"><input id="pw" type="password" placeholder="Enter password..." autocomplete="off" /></div>
+              <button class="btn" type="submit" id="unlockBtn">Unlock &amp; save file</button>
+              <div class="msg" id="vaultMsg"></div>
+              <div class="dots" id="attempts"><i class="live"></i><i class="live"></i><span id="attemptText">2 attempts remaining</span></div>
+            </form>
+            <p class="hint">Demo password: <code>local-first</code> · 2 attempts, then the tab locks</p>
+          </div>
+          <div class="success" id="vaultDone" hidden>
+            <div class="check">✓</div>
+            <h2>File decrypted</h2>
+            <p>confidential-report.pdf was decrypted locally in the browser and downloaded. Nothing was uploaded.</p>
+            <button class="btn ghost" type="button" id="saveAgain">Download again</button>
+            <button class="btn" type="button" id="resetVault" style="width:100%;margin-top:8px">Reset demo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <p class="footer">Simulated demo · no real files, passwords, or network requests. The production app uses WebCrypto and a real encrypted container.</p>
+
+  <script>
+  (function () {
+    "use strict";
+    var tabButtons = document.querySelectorAll(".tabs button[data-tab]");
+    var scenes = { privacy: document.getElementById("scene-privacy"), vault: document.getElementById("scene-vault") };
+    var vaultTab = document.getElementById("vaultTab");
+
+    function show(name) {
+      Object.keys(scenes).forEach(function (key) {
+        scenes[key].classList.toggle("active", key === name);
+      });
+      tabButtons.forEach(function (b) { b.classList.toggle("active", b.dataset.tab === name); });
+      if (name === "vault") startVault();
+      if (name === "privacy") startPrivacy();
+    }
+
+    tabButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        var tab = button.dataset.tab;
+        if (tab === "reset") { resetAll(); show("privacy"); return; }
+        if (tab === "vault" && button.disabled) return;
+        show(tab);
+      });
+    });
+
+    /* Privacy gate */
+    var loader = document.getElementById("privacyLoader");
+    var card = document.getElementById("privacyCard");
+    var done = document.getElementById("privacyDone");
+    var steps = [
+      "Verifying your encrypted local database...",
+      "Hashing session tokens with SHA-256...",
+      "Checking isolated offline storage...",
+      "Confirming zero network telemetry...",
+      "Loading privacy commitments & permissions..."
+    ];
+    var stepIndex = 0, stepTimer = null, revealTimer = null;
+
+    function startPrivacy() {
+      loader.hidden = false; card.hidden = true; done.hidden = true;
+      stepIndex = 0;
+      document.getElementById("loaderStep").textContent = steps[0];
+      clearInterval(stepTimer); clearTimeout(revealTimer);
+      stepTimer = setInterval(function () {
+        stepIndex = (stepIndex + 1) % steps.length;
+        document.getElementById("loaderStep").textContent = steps[stepIndex];
+      }, 620);
+      revealTimer = setTimeout(function () {
+        clearInterval(stepTimer);
+        loader.hidden = true; card.hidden = false;
+      }, 2300);
+    }
+
+    var perms = document.querySelectorAll("#permList .perm");
+    function refreshPermCount() {
+      var on = document.querySelectorAll("#permList .perm.on").length;
+      document.getElementById("permCount").textContent = on + " of " + perms.length + " enabled";
+    }
+    perms.forEach(function (row) {
+      row.querySelector(".switch").addEventListener("click", function () {
+        var on = !row.classList.contains("on");
+        row.classList.toggle("on", on);
+        this.classList.toggle("on", on);
+        this.setAttribute("aria-checked", String(on));
+        refreshPermCount();
+      });
+    });
+    refreshPermCount();
+
+    var agreeLabel = document.getElementById("agreeLabel");
+    var agreeBox = document.getElementById("agreeBox");
+    var enterBtn = document.getElementById("enterBtn");
+    agreeBox.addEventListener("change", function () {
+      agreeLabel.classList.toggle("checked", agreeBox.checked);
+      enterBtn.disabled = !agreeBox.checked;
+    });
+    enterBtn.addEventListener("click", function () {
+      card.hidden = true; done.hidden = false;
+      vaultTab.disabled = false;
+    });
+    document.getElementById("goVault").addEventListener("click", function () { show("vault"); });
+
+    /* Vault demo */
+    var MAX = 2, left = MAX, blobUrl = null;
+    var vaultCard = document.getElementById("vaultCard");
+    var unlockView = document.getElementById("vaultUnlock");
+    var vaultDone = document.getElementById("vaultDone");
+    var vaultMsg = document.getElementById("vaultMsg");
+    var pw = document.getElementById("pw");
+    var unlockBtn = document.getElementById("unlockBtn");
+    var attemptText = document.getElementById("attemptText");
+    var attemptsWrap = document.getElementById("attempts");
+    var vaultForm = document.getElementById("vaultForm");
+
+    function renderAttempts() {
+      attemptsWrap.innerHTML = "";
+      for (var i = 0; i < MAX; i++) {
+        var dot = document.createElement("i");
+        if (i < left) dot.className = "live";
+        attemptsWrap.appendChild(dot);
+      }
+      var span = document.createElement("span");
+      span.textContent = left + (left === 1 ? " attempt remaining" : " attempts remaining");
+      attemptsWrap.appendChild(span);
+    }
+
+    function saveFile() {
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+      var content = "FILE XTRACTOR interactive showcase\n\nThis is a simulated decrypted file.\nNo real data was encrypted or uploaded.\n";
+      blobUrl = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
+      var a = document.createElement("a");
+      a.href = blobUrl; a.download = "confidential-report.txt";
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    function lockOut() {
+      unlockView.innerHTML =
+        '<div class="locked"><div class="lock" aria-hidden="true">' +
+        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
+        '</div><h2>Access locked</h2><p class="sub">Too many incorrect password attempts. In the real app this tab closes or blanks itself for security.</p></div>';
+    }
+
+    vaultForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (left <= 0) return;
+      if (pw.value !== "local-first") {
+        left -= 1;
+        renderAttempts();
+        vaultCard.classList.remove("shake"); void vaultCard.offsetWidth; vaultCard.classList.add("shake");
+        if (left <= 0) {
+          vaultMsg.textContent = "Incorrect password. Closing this tab.";
+          vaultMsg.className = "msg error";
+          setTimeout(lockOut, 650);
+        } else {
+          vaultMsg.textContent = "Incorrect password. " + left + (left === 1 ? " attempt" : " attempts") + " remaining.";
+          vaultMsg.className = "msg error";
+          pw.value = ""; pw.focus();
+        }
+        return;
+      }
+      vaultMsg.textContent = ""; vaultMsg.className = "msg";
+      unlockView.hidden = true; vaultDone.hidden = false;
+      saveFile();
+    });
+
+    document.getElementById("saveAgain").addEventListener("click", saveFile);
+    document.getElementById("resetVault").addEventListener("click", startVault);
+
+    function startVault() {
+      left = MAX;
+      renderAttempts();
+      unlockView.hidden = false; vaultDone.hidden = true;
+      vaultMsg.textContent = ""; vaultMsg.className = "msg";
+      pw.value = "";
+      if (unlockView.querySelector(".locked")) {
+        location.reload();
+        return;
+      }
+      pw.focus();
+    }
+
+    function resetAll() {
+      vaultTab.disabled = true;
+      agreeBox.checked = false;
+      agreeLabel.classList.remove("checked");
+      enterBtn.disabled = true;
+      document.querySelectorAll("#permList .perm").forEach(function (row) {
+        var on = row.dataset.key === "file_indexing" || row.dataset.key === "content_extraction" || row.dataset.key === "vault_storage";
+        row.classList.toggle("on", on);
+        var sw = row.querySelector(".switch");
+        sw.classList.toggle("on", on);
+        sw.setAttribute("aria-checked", String(on));
+      });
+      refreshPermCount();
+      startPrivacy();
+    }
+
+    startPrivacy();
+  })();
+  </script>
+</body>
+</html>
