@@ -1,6 +1,6 @@
 # Contributing to FILE XTRACTOR
 
-Thanks for helping improve a local-first, privacy-focused tool. Please keep
+Thanks for helping improve an offline, privacy-focused tool. Please keep
 changes aligned with the project's core constraint: **no required network
 access at runtime**.
 

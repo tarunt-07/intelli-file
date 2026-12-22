@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-This project is developed as a local-first application. Security fixes are
+This project is developed as an offline application. Security fixes are
 applied to the current `main` branch. Older forks or modified builds are not
 supported.
 

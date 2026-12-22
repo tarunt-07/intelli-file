@@ -1,6 +1,6 @@
 # Architecture
 
-FILE XTRACTOR is a local-first application with three cooperating layers:
+FILE XTRACTOR is an offline application with three cooperating layers:
 
 1. **React 19 + Vite + TypeScript frontend** (`frontend/`) rendered inside the
    desktop shell or a local browser tab.

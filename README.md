@@ -37,7 +37,7 @@
 | Report a vulnerability safely | [SECURITY.md](SECURITY.md) |
 
 > [!NOTE]
-> FILE XTRACTOR is **local-first by architecture**: the API binds to `127.0.0.1`, the SPA is served by the local backend, and no telemetry, CDN fonts, cloud map tiles, or external APIs are required at runtime.
+> FILE XTRACTOR is an **offline, on-device application**: the API binds to `127.0.0.1`, the SPA is served by the local backend, and no telemetry, cloud map tiles, or external APIs are required at runtime.
 
 ---
 
@@ -392,5 +392,5 @@ Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [C
 Licensed under the **Apache License, Version 2.0**. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 <p align="center">
-  <sub>Built local-first. Your files stay yours.</sub>
+  <sub>Built for your files.</sub>
 </p>
