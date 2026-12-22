@@ -87,38 +87,49 @@ journey
 ### Prerequisites
 
 - Python **3.11+**
-- Node.js **18+** and npm (only needed to rebuild the frontend)
+- Optional: Node.js **18+** only if you want to rebuild the frontend (a prebuilt
+  bundle is included in `frontend/dist/`)
 - Optional: Tesseract OCR on `PATH` for scanned-document extraction
 - Optional: local model weights in `models/` for the full vision/VLM stack
   (the app degrades gracefully when optional AI extras are missing)
 
-### 1. Install
+### 1. Install requirements (first time only)
+
+Double-click **`requirements.bat`**.
+
+It creates a local `.venv`, installs every Python package from
+`requirements.txt`, verifies the required imports, and checks the bundled
+frontend. The first run downloads packages and may take several minutes.
+
+### 2. Run the app
+
+Double-click **`run.bat`**.
+
+The launcher starts the local backend and opens the app in your default
+browser at **http://127.0.0.1:8765**. If `run.bat` is started before setup, it
+stops with a clear reminder to run `requirements.bat` first.
+
+<details>
+<summary><b>Manual / developer commands</b></summary>
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
+python run.py
 
-### 2. Build the frontend (production bundle)
-
-```powershell
+# Rebuild the frontend after source edits
 cd frontend
 npm install
 npm run build
 cd ..
-```
 
-### 3. Run
-
-```powershell
-# Modern desktop / local web app
-python run.py
-
-# Or run the API + served SPA directly
+# Run only the API + served SPA
 $env:PYTHONPATH = "src"
 python -m intellifile.api.server
 ```
+
+</details>
 
 The local server listens on **http://127.0.0.1:8765**. The first account registered becomes the local administrator; every later account is a member.
 

@@ -6,6 +6,7 @@
 *.gif binary
 *.webp binary
 *.ico binary
+*.otf binary
 *.pdf binary
 *.gguf binary
 *.bin binary

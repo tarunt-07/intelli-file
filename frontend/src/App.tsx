@@ -25,8 +25,18 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { LoginPortal } from './components/auth/LoginPortal';
 import { PrivacyOnboarding } from './components/security/PrivacyOnboarding';
 import { VaultView } from './components/vault/VaultView';
+import { CommandPalette, CommandItem } from './components/common/CommandPalette';
+import { KeyboardShortcuts } from './components/common/KeyboardShortcuts';
+import { QuickDock } from './components/common/QuickDock';
 
 type ViewMode = 'files' | 'gallery' | 'analysis' | 'folders' | 'history' | 'persons' | 'vault';
+
+const isEditableTarget = (target: EventTarget | null) => {
+  const el = target as HTMLElement | null;
+  if (!el) return false;
+  const tag = el.tagName?.toLowerCase();
+  return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
+};
 
 export const App: React.FC = () => {
   // DOM & Animation Refs
@@ -118,6 +128,8 @@ export const App: React.FC = () => {
   });
   const [recentFilterMode, setRecentFilterMode] = useState<'opened' | 'indexed'>('opened');
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   // 1. Mouse physics loop for interactive gradient background
   useEffect(() => {
@@ -312,6 +324,52 @@ export const App: React.FC = () => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedFile, showSettingsModal, showAddFolderModal, showPasswordModal]);
+
+  // 4.5. Command palette & shortcut sheet shortcuts
+  useEffect(() => {
+    if (!authUser || !securityGateReady) return;
+
+    const handleShortcutKeys = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen((v) => !v);
+        return;
+      }
+
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        if (privacyToken) {
+          handleLockPrivacy();
+        } else {
+          setPasswordModalMode(privacyStatus.is_configured ? 'verify' : 'setup');
+          setShowPasswordModal(true);
+        }
+        return;
+      }
+
+      if (e.key === '?' && !isEditableTarget(e.target) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setShortcutsOpen((v) => !v);
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (commandPaletteOpen) setCommandPaletteOpen(false);
+        if (shortcutsOpen) setShortcutsOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleShortcutKeys);
+    return () => window.removeEventListener('keydown', handleShortcutKeys);
+  }, [
+    authUser,
+    securityGateReady,
+    privacyToken,
+    privacyStatus.is_configured,
+    commandPaletteOpen,
+    shortcutsOpen,
+    handleLockPrivacy,
+  ]);
 
   // 5. Execute Backend Search
   const executeSearch = useCallback(
@@ -627,6 +685,202 @@ export const App: React.FC = () => {
       setNotice('Failed to add folder');
     }
   };
+
+  // Command palette search handler
+  const handleCommandSearch = (queryText: string) => {
+    const trimmed = queryText.trim();
+    if (!trimmed) return;
+    setSearchQuery(trimmed);
+    if (view !== 'files') setView('files');
+    executeSearch(trimmed, activeCategory, selectedFormats, privacyToken);
+  };
+
+  // Command palette items (navigation, actions, recent files)
+  const commandItems: CommandItem[] = [
+    {
+      id: 'nav-files',
+      label: 'Go to My Files',
+      category: 'Navigate',
+      keywords: 'home library all files',
+      icon: <FigmaIcon name="folder" size={15} />,
+      run: () => {
+        setView('files');
+        handleClearSearch();
+      },
+    },
+    {
+      id: 'nav-gallery',
+      label: 'Go to Gallery',
+      category: 'Navigate',
+      keywords: 'images photos pictures',
+      icon: <FigmaIcon name="gallery" size={15} />,
+      run: () => {
+        setView('gallery');
+        handleClearSearch();
+      },
+    },
+    {
+      id: 'nav-persons',
+      label: 'Go to Persons',
+      category: 'Navigate',
+      keywords: 'people faces identities',
+      icon: <FigmaIcon name="person" size={15} />,
+      run: () => setView('persons'),
+    },
+    {
+      id: 'nav-vault',
+      label: 'Go to Secure Vault',
+      category: 'Navigate',
+      keywords: 'encrypt decrypt share keys',
+      icon: <FigmaIcon name="key" size={15} />,
+      run: () => setView('vault'),
+    },
+    {
+      id: 'nav-analysis',
+      label: 'Go to Analysis',
+      category: 'Navigate',
+      keywords: 'storage analytics capacity dashboard',
+      icon: <FigmaIcon name="analysis" size={15} />,
+      run: () => setView('analysis'),
+    },
+    {
+      id: 'nav-folders',
+      label: 'Go to Folders',
+      category: 'Navigate',
+      keywords: 'indexing libraries scan',
+      icon: <FigmaIcon name="archive" size={15} />,
+      run: () => setView('folders'),
+    },
+    {
+      id: 'nav-history',
+      label: 'Go to History',
+      category: 'Navigate',
+      keywords: 'searches saved recent',
+      icon: <FigmaIcon name="clock" size={15} />,
+      run: () => setView('history'),
+    },
+    {
+      id: 'action-add-folder',
+      label: 'Index a local folder',
+      category: 'Actions',
+      hint: 'Add a directory to your private library',
+      keywords: 'new extraction upload scan add folder',
+      shortcut: 'Ctrl N',
+      icon: <FigmaIcon name="plus" size={15} />,
+      run: () => setShowAddFolderModal(true),
+    },
+    {
+      id: 'action-settings',
+      label: 'Open Settings',
+      category: 'Actions',
+      hint: 'Workspace, privacy, and appearance',
+      keywords: 'preferences options configuration',
+      icon: <FigmaIcon name="settings" size={15} />,
+      run: () => setShowSettingsModal(true),
+    },
+    {
+      id: 'action-refresh',
+      label: 'Refresh workspace',
+      category: 'Actions',
+      hint: 'Reload status, folders, and recent files',
+      keywords: 'reload sync update',
+      icon: <FigmaIcon name="refresh" size={15} />,
+      run: () => {
+        refreshSystemData();
+        setNotice('Workspace refreshed');
+      },
+    },
+    {
+      id: 'action-privacy',
+      label: privacyToken
+        ? 'Lock privacy mode'
+        : privacyStatus.is_configured
+        ? 'Unlock protected files'
+        : 'Set up privacy lock',
+      category: 'Actions',
+      hint: privacyToken
+        ? 'Protected files will be hidden again'
+        : 'Requires your privacy password',
+      keywords: 'lock unlock protected secure privacy vault',
+      shortcut: 'Ctrl Shift L',
+      icon: <FigmaIcon name={privacyToken ? 'unlock' : 'lock'} size={15} />,
+      run: () => {
+        if (privacyToken) {
+          handleLockPrivacy();
+        } else {
+          setPasswordModalMode(privacyStatus.is_configured ? 'verify' : 'setup');
+          setShowPasswordModal(true);
+        }
+      },
+    },
+    {
+      id: 'action-compact',
+      label: compact ? 'Switch to grid view' : 'Switch to compact view',
+      category: 'Actions',
+      hint: 'Change how files are laid out in My Files and Gallery',
+      keywords: 'layout list grid density',
+      icon: <FigmaIcon name={compact ? 'grid' : 'filter'} size={15} />,
+      run: () => {
+        setCompact((v) => !v);
+        setNotice(compact ? 'Grid view enabled' : 'Compact view enabled');
+      },
+    },
+    {
+      id: 'action-cursor-trail',
+      label: cursorTrailEnabled ? 'Disable cursor trail' : 'Enable cursor trail',
+      category: 'Actions',
+      hint: 'Floating file-tag pointer effect',
+      keywords: 'pointer effect animation cursor',
+      icon: <FigmaIcon name="sparkles" size={15} />,
+      run: () => {
+        setCursorTrailEnabled((v) => !v);
+        setNotice(cursorTrailEnabled ? 'Cursor trail off' : 'Cursor trail on');
+      },
+    },
+    {
+      id: 'action-animation',
+      label: animationEnabled ? 'Disable background animation' : 'Enable background animation',
+      category: 'Actions',
+      hint: 'Cursor-reactive ambient gradient',
+      keywords: 'motion background gradient performance',
+      icon: <FigmaIcon name="sparkles" size={15} />,
+      run: () => {
+        setAnimationEnabled((v) => !v);
+        setNotice(animationEnabled ? 'Background animation off' : 'Background animation on');
+      },
+    },
+    {
+      id: 'action-clear-search',
+      label: 'Clear current search',
+      category: 'Actions',
+      hint: 'Reset the query and return to recent files',
+      keywords: 'reset query filters',
+      icon: <FigmaIcon name="close" size={15} />,
+      run: () => {
+        handleClearSearch();
+        setNotice('Search cleared');
+      },
+    },
+    {
+      id: 'action-shortcuts',
+      label: 'Show keyboard shortcuts',
+      category: 'Actions',
+      hint: 'All available shortcuts in one sheet',
+      keywords: 'help keybindings hotkeys',
+      shortcut: '?',
+      icon: <span style={{ fontSize: 12, fontWeight: 600 }}>?</span>,
+      run: () => setShortcutsOpen(true),
+    },
+    ...recentFiles.slice(0, 8).map((file) => ({
+      id: `file-${file.file_id}`,
+      label: file.filename,
+      category: 'Recent files',
+      hint: `${(file.extension || 'FILE').toUpperCase().replace('.', '')} · ${formatBytes(file.size_bytes)}`,
+      keywords: `${file.filename} ${file.path || ''}`,
+      icon: <FigmaIcon name={getFileFigmaIcon(file)} size={15} />,
+      run: () => setSelectedFile(file),
+    })),
+  ];
 
   // Total counts
   const totalFilesCount = systemStatus?.total_files || recentFiles.length;
@@ -1835,6 +2089,19 @@ export const App: React.FC = () => {
 
         {/* 8. Floating Cursor File-Tag Trail Effect */}
         <CursorTrailOverlay enabled={cursorTrailEnabled} />
+
+        {/* 8.5. Additive UI: Command Palette, Shortcut Sheet, Quick Dock */}
+        <QuickDock
+          onOpenCommand={() => setCommandPaletteOpen(true)}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
+        />
+        <CommandPalette
+          open={commandPaletteOpen}
+          onClose={() => setCommandPaletteOpen(false)}
+          items={commandItems}
+          onSubmitQuery={handleCommandSearch}
+        />
+        <KeyboardShortcuts open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
         {/* 9. Figma Styled Toast Notification */}
         {notice && (

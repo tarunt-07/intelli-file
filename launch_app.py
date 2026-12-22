@@ -6,6 +6,7 @@ Starts the local Python AI/retrieval FastAPI bridge and launches the Electron de
 from __future__ import annotations
 
 import os
+import shutil
 import sys
 import time
 import urllib.request
@@ -23,12 +24,36 @@ API_PORT = 8765
 API_URL = f"http://127.0.0.1:{API_PORT}"
 
 
+def _find_executable(*names: str) -> str | None:
+    for name in names:
+        found = shutil.which(name)
+        if found:
+            return found
+    return None
+
+
 def ensure_frontend_built() -> None:
     dist = FRONTEND / "dist"
-    if not dist.exists() or not (dist / "index.html").exists():
-        print("[Launcher] Building frontend production bundle...")
-        cmd = 'set PATH=C:\\Program Files\\nodejs;%PATH% && cd frontend && npm.cmd run build'
-        subprocess.run(cmd, shell=True, check=True, cwd=str(ROOT))
+    if (dist / "index.html").exists():
+        return
+
+    print("[Launcher] Frontend production bundle is missing. Building it now...")
+    npm = _find_executable("npm.cmd", "npm")
+    if not npm:
+        raise SystemExit(
+            "[Launcher] ERROR: frontend/dist is missing and Node.js/npm was not found. "
+            "Install Node.js 18 or newer, or restore the bundled frontend/dist folder, then try again."
+        )
+
+    try:
+        subprocess.run(
+            [npm, "install", "--no-audit", "--no-fund"],
+            cwd=str(FRONTEND),
+            check=True,
+        )
+        subprocess.run([npm, "run", "build"], cwd=str(FRONTEND), check=True)
+    except Exception as exc:
+        raise SystemExit(f"[Launcher] ERROR: Could not build the frontend: {exc}") from exc
 
 
 def check_server_running() -> bool:
@@ -64,11 +89,24 @@ def start_backend() -> subprocess.Popen:
     return proc
 
 
+def electron_available() -> bool:
+    npx = _find_executable("npx.cmd", "npx")
+    return bool(npx) and (FRONTEND / "node_modules" / "electron").exists()
+
+
 def launch_electron() -> int:
+    npx = _find_executable("npx.cmd", "npx")
+    if not npx:
+        print("[Launcher] npx is not available. Skipping Electron shell.")
+        return 1
+
     print("[Launcher] Launching FILE XTRACTOR Electron Desktop Shell...")
-    cmd = 'set PATH=C:\\Program Files\\nodejs;%PATH% && cd frontend && npx.cmd electron .'
-    res = subprocess.run(cmd, shell=True, cwd=str(ROOT))
-    return res.returncode
+    try:
+        res = subprocess.run([npx, "electron", "."], cwd=str(FRONTEND))
+        return res.returncode
+    except Exception as exc:
+        print(f"[Launcher] Could not launch Electron: {exc}")
+        return 1
 
 
 def main():
@@ -82,6 +120,11 @@ def main():
         return
 
     use_web = "--web" in sys.argv or "--browser" in sys.argv
+    if not use_web and not electron_available():
+        print("[Launcher] Electron desktop shell is not set up on this machine.")
+        print("[Launcher] Starting the local web app in your browser instead...")
+        use_web = True
+
     ensure_frontend_built()
     backend_proc = start_backend()
 

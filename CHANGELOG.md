@@ -21,6 +21,14 @@ date-based sections; add new entries at the top.
 - Repository documentation: interactive README, architecture and privacy docs,
   standalone showcase, security policy, contributing guide, code of conduct,
   issue/PR templates, and Apache-2.0 licensing.
+- Additive UI layer: command palette (`Ctrl+K`) with navigation, actions, recent
+  files and library search; keyboard shortcut sheet (`?`); privacy shortcut
+  (`Ctrl+Shift+L`); and a compact floating quick dock.
+- One-click Windows onboarding: `requirements.bat` creates `.venv`, installs
+  Python dependencies, verifies imports, and writes a readiness marker;
+  `run.bat` checks setup and shows a clear message when requirements are
+  missing. The prebuilt frontend bundle is now tracked in Git so end users do
+  not need Node.js to run the app.
 
 ### Changed
 
