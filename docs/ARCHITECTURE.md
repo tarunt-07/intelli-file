@@ -1,108 +1,169 @@
-# Architecture
+# IntelliFile Architecture
 
-FILE XTRACTOR is an offline application with three cooperating layers:
+IntelliFile `1.0.0` is a self-contained local web application. A compiled Rust server serves an embedded Yew/WebAssembly client and exposes a local JSON API on `127.0.0.1`.
 
-1. **React 19 + Vite + TypeScript frontend** (`frontend/`) rendered inside the
-   desktop shell or a local browser tab.
-2. **FastAPI backend** (`src/intellifile/api/server.py`) bound to `127.0.0.1`,
-   serving both the JSON API and the production SPA bundle.
-3. **SQLite database** (`%LOCALAPPDATA%\IntelliFile\intellifile.sqlite3`) plus
-   an encrypted blob directory (`...\IntelliFile\vault\`).
-
-Nothing in the runtime path requires an internet connection.
-
-## Request flow
+## 1. High-level shape
 
 ```text
-Browser / Electron renderer
-        │  fetch (same-origin, loopback)
-        ▼
-FastAPI routes ──► services ──► SQLite / vault blobs
-        │
-        └── StaticFiles(frontend/dist)
+┌────────────────────────────────────────────────────────────────────┐
+│  Browser (localhost only)                                          │
+│  Yew 0.21 CSR + WASM  ── fetch /api/* (cookie + X-Auth-Token) ──┐  │
+│  embedded in binary, no external scripts/fonts/images           │  │
+└─────────────────────────────────────────────────────────────────┼──┘
+                                                                  │
+┌─────────────────────────────────────────────────────────────────▼──┐
+│  Rust server — Axum 0.8 / Tokio                                    │
+│                                                                    │
+│  local_guard ── Host validation + per-process ifile_session cookie │
+│  security_headers ── CSP, nosniff, frame deny, referrer policy     │
+│  routes ── auth, privacy, folders, files, vault, storage, admin    │
+│                                                                    │
+│  scanner.rs ── WalkDir indexing + bounded text extraction          │
+│  crypto.rs  ── Argon2id, SHA-256, AES-256-GCM, PBKDF2, share HTML  │
+│  db.rs      ── SQLite (bundled) + FTS5 + migrations/meta guards    │
+└────────────────────────────────────────────────────────────────────┘
+                          │
+                          ▼
+          Local SQLite file: intellifile.db
+          %LOCALAPPDATA%\IntelliFileRust\
 ```
 
-## Service boundaries
+- **One executable:** `IntelliFile.exe` (~5 MB) embeds `ui/dist` via `rust-embed`. No Python, Node, or runtime installer is required at run time.
+- **Offline:** no outbound requests are made by the server or the UI. The browser loads only from `http://127.0.0.1:8765`.
+- **Local API boundary:** the UI never talks to external services; it uses same-origin `/api/*` calls with `X-Auth-Token` (session token kept in memory/sessionStorage by the UI).
 
-| Module | Responsibility |
-| --- | --- |
-| `auth_service.py` | Registration, Argon2id verification, hashed sessions, lockout, login/logout audit |
-| `privacy_service.py` | Policy metadata, versioned acceptance, per-user permissions, profiles, audit trail |
-| `vault_service.py` | AES-256-GCM encryption, PBKDF2 key wrapping, container parsing, vault CRUD |
-| `vault_html.py` | Self-contained encrypted HTML share file with WebCrypto decryption UI |
-| `database.py` | SQLite schema, FTS5, connection hardening pragmas |
-| `scanner.py`, `search_worker.py` | Folder scanning and incremental indexing |
-| `ai_agent.py`, `embedding_provider.py`, `vector_store.py` | Hybrid retrieval and semantic ranking |
-| `layout_ocr.py`, `extractors.py`, `vision_search.py` | OCR, text extraction, vision features |
-| `person_service.py`, `face_service.py` | Optional on-device person/face grouping |
-| `privacy_engine.py` | File-level privacy states for protected content |
+## 2. Source layout
 
-## Database layout
+| Path | Responsibility |
+|---|---|
+| `src/main.rs` | Bootstrap, CLI-free startup, browser launch, Axum router, guards, HTTP handlers, request validation, embedded asset serving |
+| `src/db.rs` | SQLite connection, schema/triggers/indexes, WAL/FTS setup, CRUD, search, sessions, audit, vault storage, stats, maintenance |
+| `src/crypto.rs` | Argon2id password hashing, SHA-256 token hashing, AES-256-GCM vault containers, PBKDF2 wrapping key, standalone share HTML template and escaping |
+| `src/scanner.rs` | Folder traversal, filters, category classification, text extraction, safe truncation, SHA-256 hashing, scan summaries |
+| `ui/src/main.rs` | Complete Yew SPA (auth, privacy gate, shell, folders, search, gallery, vault, storage, activity, settings, command palette) |
+| `ui/src/api.rs` | Browser fetch wrapper adding auth headers and JSON/error decoding |
+| `ui/index.html`, `ui/styles.css`, `ui/favicon.svg` | Trunk entry and static styling/assets |
+| `ui/dist/` | Trunk production output compiled into the server binary |
+| `scripts/` | Release packaging + API smoke test + headless-Chrome UI test + standalone share verification |
+
+## 3. Startup and request lifecycle
+
+1. `main()` resolves the port from `INTELLIFILE_PORT` (default `8765`) and data directory from `INTELLIFILE_DATA_DIR` (default `%LOCALAPPDATA%\IntelliFileRust`).
+2. `Db::open` creates the directory/database, sets pragmas, creates schema, and only rebuilds the FTS5 index if the `meta.fts_ready` flag is absent.
+3. A random per-process `ifile_session` cookie value is generated and stored in `AppState`.
+4. `local_guard` runs on every request:
+   - Requires `Host` to be `127.0.0.1:<port>`, `localhost:<port>`, or `[::1]:<port>` (DNS-rebinding protection).
+   - Sets the HttpOnly, SameSite=Strict, Path=/ cookie on `/`.
+   - Rejects `/api/*` (except `/api/health`) without the matching cookie (cross-site request protection).
+   - Rejects non-GET API requests whose `Origin` header exists and is not the exact local origin.
+5. Security headers are added to all responses (`Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control` where appropriate).
+6. The server opens the default browser unless `INTELLIFILE_NO_BROWSER` is set.
+
+CSP highlights: `default-src 'self'`, `script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'` (the inline module bootstrap generated by Trunk), `style-src 'self' 'unsafe-inline'`, `img-src 'self' data: blob:`, `connect-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`.
+
+## 4. Authentication and authorization
+
+- **Registration:** username `3..=32` ASCII alnum plus `. _ -`; display name 1–60 non-control chars; password 8–128 chars (Argon2id hashed). First user becomes `admin`; later users become `member`.
+- **Login:** looks up account, checks 60-second lockout timestamp, verifies Argon2id, increments/reset failure count, and on success issues a random 256-bit token stored as SHA-256 hash with 7-day expiry. Audit entries distinguish success/failure.
+- **Sessions:** `Authorization: Bearer <token>` or `X-Auth-Token: <token>` for API; expired sessions are treated as invalid and pruned. Password change revokes all user sessions and returns a fresh token.
+- **Roles:**
+  - `member`: personal search history, saved searches, vault items, own audit entries; can access folders/files globally (single local workspace).
+  - `admin`: additionally lists users and runs database maintenance; sees all audit entries.
+
+## 5. Indexing pipeline (`scanner.rs`)
+
+- Adds canonicalized directory path to `folders`; scanning runs in a blocking task.
+- Traversal: `WalkDir` with `follow_links(false)`, `max_depth(14)`. Hidden directories and `.git`, `node_modules`, `target`, `$RECYCLE.BIN`, `System Volume Information` are skipped. Hidden files are skipped. Max `25,000` indexed files per scan; exceeding sets `truncated = true`.
+- Per regular file: extension lowercased, category classified (`DOCUMENT`, `IMAGE`, `VIDEO`, `AUDIO`, `CODE`, `ARCHIVE`, `OTHER`), metadata read (size/modified; created not required), SHA-256 computed only for files ≤ 5 MB.
+- Text extraction is bounded and read-only:
+
+| Type | Behavior |
+|---|---|
+| Plain text/code extensions | First 2 MB read; lossy UTF-8; NUL replaced; truncated to 200,000 Unicode chars |
+| `.docx`, `.xlsx`, `.pptx` | ZIP parts (`word/document.xml`, `xl/sharedStrings.xml`, `xl/worksheets/sheet*`, `ppt/slides/slide*.xml`), each entry read with a 10 MB hard cap; XML tags stripped; 200k char total cap |
+| `.odt`, `.ods`, `.odp` | ZIP `content.xml` treated as XML part under the same cap |
+| `.pdf` | Basic literal string extraction from `(...)` tokens (bounded); not a full PDF parser |
+| Images/video/audio/archives/other | No content extraction; metadata and classification only |
+
+- FTS5 triggers keep `files_fts` synchronized on insert/update/delete. Search ranks with `bm25` when FTS matches; otherwise falls back to escaped `LIKE` across filename/path/content ordered deterministically. Filters: category, sort (`relevance`, `date_desc`, `date_asc`, `size_desc`, `size_asc`, `name_asc`), limit clamped.
+- Search terms are capped at 300 chars; snippets highlight matched terms; matching for prefix uses FTS query quoting; history is recorded (latest 50 per user).
+- Image preview only for `png jpg jpeg gif webp bmp avif tif tiff`, path re-verified inside an indexed folder, file ≤ 32 MB, response `Content-Disposition: inline`, `Content-Security-Policy: default-src 'none'; sandbox`.
+
+## 6. Vault container format (`crypto.rs`)
 
 ```text
-app_users              local accounts (Argon2id hashes, roles, lockout counters)
-app_sessions           SHA-256 hashes of bearer tokens, expiry, last-seen
-user_profiles          per-user preferences, quota, onboarding state
-privacy_acceptances    versioned policy consent per user
-user_permissions       explicit permission grants (6 known capabilities)
-audit_log              append-only auth/privacy/vault activity trail
-vault_items            encrypted file metadata (never plaintext)
-files / indexed_folders / content_pages / embeddings / ...
-                       search index and extraction metadata
+offset  size  field
+0       16    PBKDF2 salt (random)
+16      12    AES-GCM nonce for wrapped file key
+28      48    wrapped 32-byte file key (AES-GCM ciphertext+tag, AAD "intellifile-v1-wrap")
+76      12    AES-GCM nonce for data
+88      N     ciphertext + 16-byte GCM tag, AAD "intellifile-v1-data"
 ```
 
-### Connection hardening
+- Wrap key: PBKDF2-HMAC-SHA256(password, salt, 600,000 iterations) → 32 bytes.
+- File key: random 32 bytes returned once to the user as Base64 (decryption key).
+- Standalone share HTML embeds Base64 blob and filename; WebCrypto derives the same wrap key with 600,000 iterations, decrypts the file key, then decrypts the data and triggers a local download. The HTML escapes filename for HTML (`html_escape`) and JavaScript (`serde_json::to_string` plus `<`, `>`, `&`, U+2028/U+2029 escaping).
+- API limits vault item plaintext (base64 input) to 512 MB before encrypting.
 
-Every application connection applies:
+## 7. Database
 
-```sql
-PRAGMA foreign_keys = ON;
-PRAGMA busy_timeout = 5000;
-PRAGMA synchronous = NORMAL;
-PRAGMA secure_delete = ON;
-```
+- SQLite via `rusqlite` bundled; WAL mode, `synchronous=NORMAL`, `foreign_keys=ON`, `secure_delete=ON`, `trusted_schema=OFF`, busy timeout.
+- Tables: `meta`, `users`, `sessions`, `privacy_acceptances`, `audit_log`, `folders`, `files`, `files_fts` (FTS5), `vault_items`, `search_history`, `saved_searches`.
+- Indexes on folder/category/modified/size/extension/sha256, session user/expiry, audit created/user, vault user, history user, saved searches user.
+- Folder deletion cascades to file rows; FTS delete trigger removes content; vault/share rows contain encryption blobs and HTML.
+- Maintenance (admin): `PRAGMA optimize`, `ANALYZE`, `VACUUM`; health endpoint reports SQLite integrity check, page/freelist stats, table counts, and security capabilities.
 
-The database is initialized in WAL mode. Deleting a vault item removes its
-metadata row and encrypted blob file.
+## 8. API surface
 
-## Vault cryptography
+All routes are local-only (cookie guard). Except `/api/health`, auth routes require a session where noted.
 
-Encryption:
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/health` | Public liveness/version/engine info (no sensitive data) |
+| POST | `/api/auth/register` | Create account + session; first account admin |
+| POST | `/api/auth/login` | Authenticate with lockout |
+| POST | `/api/auth/logout` | Revoke current session |
+| GET | `/api/auth/me` | Current user + privacy requirement |
+| POST | `/api/auth/change-password` | Verify current password, rotate hash, revoke sessions |
+| GET | `/api/privacy/policy` | Policy `2026.1` text + acceptance history if authed |
+| POST | `/api/privacy/accept` | Record acceptance of a known policy version |
+| GET | `/api/privacy/acceptances` | List current user's acceptances |
+| GET | `/api/vault` | List encrypted items (metadata + share availability) |
+| POST | `/api/vault/encrypt` | Encrypt base64 payload; returns UID + one-time decryption key |
+| POST | `/api/vault/decrypt` | Decrypt with password + key; returns base64 + MIME |
+| DELETE | `/api/vault/{uid}` | Delete owned vault item |
+| GET | `/api/vault/{uid}/share` | Standalone share HTML |
+| GET/POST | `/api/folders` | List folders / add folder (canonical path + scan) |
+| DELETE | `/api/folders/{id}` | Remove folder records (disk files untouched) |
+| POST | `/api/folders/{id}/rescan` | Re-index folder |
+| GET | `/api/files/search` | Query/filter/sort FTS search (`q`, `category`, `sort`, `limit`) |
+| DELETE | `/api/files/{id}` | Delete file index record |
+| GET | `/api/files/{id}/preview` | Sandboxed inline image preview (supports `?token=`) |
+| POST | `/api/files/{id}/open` | Open indexed file with OS handler |
+| POST | `/api/files/{id}/reveal` | Reveal indexed file in OS file manager |
+| GET | `/api/storage` | Storage/index analytics |
+| GET/DELETE | `/api/history` | List / clear search history |
+| GET/POST | `/api/saved-searches` | List / add saved search |
+| DELETE | `/api/saved-searches/{id}` | Delete saved search |
+| GET | `/api/users` | Admin: list users |
+| GET | `/api/audit` | Admin: all audit entries; member: own entries |
+| GET | `/api/system/health` | App/database/security diagnostics |
+| POST | `/api/system/maintenance` | Admin: optimize/analyze/vacuum database |
+| GET | `/` | Embedded SPA |
 
-1. Generate a random 256-bit per-file key and 96-bit nonces.
-2. Encrypt file bytes with AES-256-GCM, AAD `FXVAULT1:<vault_uid>`.
-3. Derive a key-encryption key (KEK) from the share password with
-   PBKDF2-HMAC-SHA256, 600,000 iterations, 16-byte salt.
-4. Wrap the file key with AES-256-GCM, AAD `wrap:<vault_uid>`.
-5. Store header metadata (KDF parameters, nonces, wrapped key, SHA-256) with
-   the ciphertext.
+Errors are JSON `{ "error": "message" }` with appropriate status codes (`400`, `401`, `403`, `404`, `409`, `423`/`429` for lockout, `413`, `500`).
 
-Decryption mirrors this process. Legacy scrypt-based containers remain
-decryptable in-app. Browser share files embed the header + ciphertext as JSON
-and perform the same steps with WebCrypto, then verify SHA-256 before download.
+## 9. Frontend
 
-## Frontend gating
+- Yew 0.21 client-side rendering, compiled to `wasm32-unknown-unknown` by Trunk; no external CSS/fonts/CDNs.
+- State is local component state plus browser `sessionStorage` for the session token (not persisted to disk); all sensitive data stays on the local server.
+- Views: Auth (login/register) → Privacy gate (versioned policy + explicit accept) → Shell with navigation (Search, Gallery, Folders, Vault, Storage, Activity, Settings), status bar, toast notifications, and command palette (`Ctrl+K`).
+- Responsive dark UI; accessible labels/roles; keyboard shortcut for command palette; reduced-motion respected by showcase and base CSS where applicable.
 
-```text
-App boot
-  └─ validate local session (/api/auth/status)
-       ├─ no user ──► LoginPortal
-       └─ user ─────► PrivacyOnboarding (/api/privacy/policy)
-                        └─ accept (/api/privacy/accept)
-                             └─ workspace
-```
+## 10. Build and release
 
-The privacy gate is intentionally shown after every sign-in and is backed by
-server-side acceptance records, not just client state.
-
-## Optional dependencies
-
-Heavy components are imported lazily and may be absent:
-
-- `sentence-transformers` / Torch for dense embeddings
-- OpenCV for some vision paths
-- Local GGUF / VLM weights for document understanding
-- Tesseract for OCR
-
-Missing extras reduce capability but do not prevent startup or core search,
-auth, privacy, or vault functionality.
+- Requirements: Rust toolchain with `wasm32-unknown-unknown` target, Trunk, and a native linker (Windows GNU/MSVC).
+- UI: `cd ui && trunk build --release` → `ui/dist`.
+- Server: `cargo build --release` from repository root → `target/release/intellifile.exe` (the binary embeds `ui/dist`).
+- `scripts/build.ps1` automates UI build, server build, packaging of `dist/IntelliFile-windows-x64.zip` (exe + quickstart + license), and `SHA256SUMS.txt`.
+- Tests: `scripts/api_suite.ps1` (API/security smoke, 22 groups) and `scripts/ui_test.ps1` (headless Chrome CDP UI flow, 13 groups). Both start a throwaway server on a test port/data directory.

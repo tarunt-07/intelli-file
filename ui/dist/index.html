@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="IntelliFile — private, offline file intelligence for your computer." />
+    <title>IntelliFile — Private File Intelligence</title>
+    <link rel="stylesheet" href="/styles-777119962b5a6169.css" integrity="sha384-QGv6RkIGfCAP/DGrPOTPACsEoRMJA3ZFyBzIW0qZ9zKHs2Ahauj47JxfdKlrRlnI"/>
+    
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="modulepreload" href="/intellifile-ui-d1fc6bf627595eb0.js" crossorigin="anonymous" integrity="sha384-HAhGiEfGG+hBhp9jh156+xBN3THWdP7D0igu5Miy9QVwFuou2iAbU9YY3yTvJ7+j"><link rel="preload" href="/intellifile-ui-e80ee11088f8872e_bg.wasm" crossorigin="anonymous" integrity="sha384-+RkRCjg9O8K3tBsFS9RG1zVEiWK4VIfIdj3/AGM8Nw//dtbyAFEMLxCqbBnGe72E" as="fetch" type="application/wasm"></head>
+  <body>
+    <div id="app"></div>
+  
+<script type="module">
+import init, * as bindings from '/intellifile-ui-d1fc6bf627595eb0.js';
+
+window.wasmBindings = bindings;
+
+let wasm;
+try {
+
+    wasm = await init({ module_or_path: '/intellifile-ui-e80ee11088f8872e_bg.wasm' });
+} catch (error) {
+    dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
+    throw error;
+}
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script></body>
+</html>

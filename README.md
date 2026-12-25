@@ -1,396 +1,273 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="FILE XTRACTOR — offline multimodal file intelligence" width="100%" />
+  <img src="assets/banner.svg" alt="IntelliFile — private offline file intelligence, pure Rust engine" width="100%">
+</p>
+
+<h1 align="center">IntelliFile</h1>
+
+<p align="center">
+  <strong>Private, offline file search, gallery, vault and audit workspace — rewritten as a single Rust executable with a reactive WebAssembly UI.</strong>
 </p>
 
 <p align="center">
-  <a href="https://www.python.org/"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" /></a>
-  <a href="https://react.dev/"><img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=0b0b0d" /></a>
-  <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" /></a>
-  <a href="https://fastapi.tiangolo.com/"><img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-local%20API-009688?logo=fastapi&logoColor=white" /></a>
-  <img alt="Privacy: 100% offline" src="https://img.shields.io/badge/privacy-100%25%20offline-22c55e" />
-  <img alt="Encryption: AES-256-GCM" src="https://img.shields.io/badge/vault-AES--256--GCM-f4f4f5?labelColor=0b0b0d" />
-  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue" /></a>
-</p>
-
-<h3 align="center">Universal multimodal file intelligence, private sharing vault, and on-device search — with zero cloud dependency.</h3>
-
-<p align="center">
-  <a href="#interactive-tour"><b>Interactive tour</b></a> ·
-  <a href="#quickstart"><b>Quickstart</b></a> ·
-  <a href="#architecture"><b>Architecture</b></a> ·
-  <a href="#security--privacy"><b>Security</b></a> ·
-  <a href="#repository-map"><b>Repo map</b></a> ·
-  <a href="docs/showcase.html"><b>Open showcase</b></a>
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="docs/showcase.html">Interactive tour</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="docs/PRIVACY.md">Privacy</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="#testing">Testing</a>
 </p>
 
 ---
 
-## Pick your path
+## What is IntelliFile?
 
-| I want to... | Go to |
-| --- | --- |
-| See the product in 30 seconds | [Interactive tour](#interactive-tour) |
-| Run it locally right now | [Quickstart](#quickstart) |
-| Understand how retrieval works | [Architecture](#architecture) |
-| Verify the privacy and crypto claims | [Security & privacy](#security--privacy) |
-| Change or extend the code | [Repository map](#repository-map) + [CONTRIBUTING.md](CONTRIBUTING.md) |
-| Report a vulnerability safely | [SECURITY.md](SECURITY.md) |
+IntelliFile is a local-only desktop web application for finding and protecting files on your own machine. It indexes folders you choose, extracts searchable text, shows a visual gallery, stores secrets in an AES-256-GCM vault, and keeps a local audit trail. Everything runs on `127.0.0.1` from one embedded executable — no cloud, no telemetry, no Python, no Node, no external fonts or CDNs.
 
-> [!NOTE]
-> FILE XTRACTOR is an **offline, on-device application**: the API binds to `127.0.0.1`, the SPA is served by the local backend, and no telemetry, cloud map tiles, or external APIs are required at runtime.
+The entire stack was rewritten in **Rust**:
 
----
+- **Backend:** Axum 0.8 + Tokio + Rusqlite (bundled SQLite) with FTS5 full-text search.
+- **Frontend:** Yew 0.21 compiled to WebAssembly by Trunk, embedded into the binary with `rust-embed`.
+- **Distribution:** `IntelliFile.exe` (~5 MB) with a ready-to-run Windows zip in [`dist/`](dist/) and reproducible source build.
 
-## Interactive tour
+> **Try it without installing:** open [`docs/showcase.html`](docs/showcase.html) in any browser for an offline, self-contained interactive tour of the privacy gate, live search and secure vault share flow.
 
-<a id="interactive-tour"></a>
+## Highlights
 
-Two ways to explore without touching your real data:
+<table>
+<tr>
+<td width="50%" valign="top">
 
-1. **Standalone interactive showcase** — open [`docs/showcase.html`](docs/showcase.html) in any browser. It replays the post-login privacy gate, permission switches, and the browser-side vault password card with the real 2-attempt lockout behaviour (purely simulated data).
-2. **Live app** — run `python run.py`, open the local URL, sign in, and walk through the privacy gate and Secure Vault yourself.
+### Search & index
+- Choose folders to index; symlinks ignored, files never modified
+- FTS5 BM25 ranking with deterministic `LIKE` fallback
+- Filters: category, sort, snippets
+- Saved searches + recent search history
+- Text extraction for plain text/code, PDF literal strings and Office/OpenDocument XML parts
 
-```mermaid
-journey
-    title A first session with FILE XTRACTOR
-    section Sign in
-      Register or log in locally: 5: User
-      Verify Argon2id credential: 4: Backend
-    section Privacy gate
-      Watch offline checks: 5: User
-      Choose permissions: 4: User
-      Accept policy: 5: User
-    section Workspace
-      Index folders on device: 4: User
-      Search with hybrid retrieval: 5: User
-      Encrypt and share a vault file: 5: User
-      Recipient opens HTML in browser: 5: Recipient
-```
+</td>
+<td width="50%" valign="top">
 
-<details>
-<summary><b>Open the interactive feature checklist</b> (click to expand)</summary>
+### Vault & sharing
+- AES-256-GCM with a random per-file key
+- Key wrapped by PBKDF2-HMAC-SHA256 (600,000 iterations)
+- One-time Base64 decryption key
+- Standalone HTML share file decrypts in the recipient's browser via WebCrypto
+- Filename escaped for both HTML and JavaScript contexts
 
-- [x] Offline user accounts with Argon2id password hashing
-- [x] Hashed session tokens and automatic account lockout
-- [x] Versioned privacy policy gate with per-user permissions
-- [x] Append-only audit trail for auth, privacy, and vault events
-- [x] Local hybrid search (FTS5 + dense vectors + vision + OCR)
-- [x] AES-256-GCM vault with browser-openable encrypted HTML share files
-- [x] Self-contained frontend served by the local FastAPI backend
+</td>
+</tr>
+<tr>
+<td valign="top">
 
-</details>
+### Accounts & security
+- First account becomes admin; Argon2id password hashes
+- Random 256-bit sessions stored as SHA-256 hashes; 7-day expiry
+- 5 failed logins → 60-second lockout
+- Password change revokes all sessions
+- Local API cookie + Host validation + same-origin check
+- CSP, `nosniff`, frame deny, no-referrer, Permissions-Policy
+- Versioned privacy gate (`2026.1`) with recorded acceptances
 
----
+</td>
+<td valign="top">
+
+### Local workspace
+- Gallery of indexed images via sandboxed previews
+- Storage analytics by category and index size
+- Audit log (members see own activity; admins see all)
+- Database health, integrity check and maintenance
+- Command palette (`Ctrl+K`), responsive dark UI
+- Fully offline: no outbound requests at run time
+
+</td>
+</tr>
+</table>
 
 ## Quickstart
 
-### Prerequisites
+### Option A — Ready-to-use Windows build
 
-- Python **3.11+**
-- Optional: Node.js **18+** only if you want to rebuild the frontend (a prebuilt
-  bundle is included in `frontend/dist/`)
-- Optional: Tesseract OCR on `PATH` for scanned-document extraction
-- Optional: local model weights in `models/` for the full vision/VLM stack
-  (the app degrades gracefully when optional AI extras are missing)
+1. Download [`dist/IntelliFile-windows-x64.zip`](dist/IntelliFile-windows-x64.zip) and verify it against [`dist/SHA256SUMS.txt`](dist/SHA256SUMS.txt).
+2. Extract the zip anywhere and double-click **`IntelliFile.exe`**.
+3. Your default browser opens `http://127.0.0.1:8765`.
+4. Register the first local account (it becomes the workspace admin), review and accept the privacy policy, then add a folder to index.
 
-### 1. Install requirements (first time only)
+Data is stored in `%LOCALAPPDATA%\IntelliFileRust\intellifile.db`. No installer or admin rights are required.
 
-Double-click **`requirements.bat`**.
+Optional environment variables:
 
-It creates a local `.venv`, installs every Python package from
-`requirements.txt`, verifies the required imports, and checks the bundled
-frontend. The first run downloads packages and may take several minutes.
+| Variable | Default | Purpose |
+|---|---|---|
+| `INTELLIFILE_PORT` | `8765` | Local port to bind on `127.0.0.1` |
+| `INTELLIFILE_DATA_DIR` | `%LOCALAPPDATA%\IntelliFileRust` | Folder for `intellifile.db` |
+| `INTELLIFILE_NO_BROWSER` | unset | Do not auto-open the browser |
 
-### 2. Run the app
+### Option B — Build from source
 
-Double-click **`run.bat`**.
+Prerequisites:
 
-The launcher starts the local backend and opens the app in your default
-browser at **http://127.0.0.1:8765**. If `run.bat` is started before setup, it
-stops with a clear reminder to run `requirements.bat` first.
-
-<details>
-<summary><b>Manual / developer commands</b></summary>
+- Rust (stable) with the `wasm32-unknown-unknown` target: `rustup target add wasm32-unknown-unknown`
+- [Trunk](https://trunkrs.dev/) (`cargo install trunk` or a release binary)
+- A working native linker (MSVC build tools, or MinGW-w64 on Windows GNU toolchains)
+- Python 3 (only for the API smoke test) and Node 20+ (only for share/UI verification)
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python run.py
-
-# Rebuild the frontend after source edits
-cd frontend
-npm install
-npm run build
+# 1. Build the Yew/WASM UI into ui/dist
+cd ui
+trunk build --release
 cd ..
 
-# Run only the API + served SPA
-$env:PYTHONPATH = "src"
-python -m intellifile.api.server
+# 2. Build the Rust server with the embedded UI
+cargo build --release
+
+# 3. Run it
+.\target\release\intellifile.exe
 ```
 
-</details>
-
-The local server listens on **http://127.0.0.1:8765**. The first account registered becomes the local administrator; every later account is a member.
-
-<details>
-<summary><b>Other launch modes</b></summary>
+Or use the helper scripts:
 
 ```powershell
-# Legacy PySide6 desktop interface
-python run.py --legacy
-
-# Helper batch files on Windows
-run.bat
-run_browser.bat
-run_intellifile.bat
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1    # UI + server + dist zip
+powershell -ExecutionPolicy Bypass -File scripts\\api_suite.ps1     # API/security smoke tests
+powershell -ExecutionPolicy Bypass -File scripts\ui_test.ps1  # headless Chrome UI E2E
 ```
+
+On Windows, `run.bat` starts the built executable from `dist\` or `target\release\`.
+
+## Using IntelliFile
+
+<details>
+<summary><strong>1. Create an account and pass the privacy gate</strong></summary>
+
+The first registration creates the local administrator. Passwords are hashed with Argon2id and never stored or logged in plaintext. On first login (and whenever the policy version changes), the privacy gate shows the local privacy promise; the workspace opens only after you explicitly accept `2026.1`.
 
 </details>
 
 <details>
-<summary><b>Where your data lives</b></summary>
+<summary><strong>2. Add folders and search</strong></summary>
 
-| Item | Path |
-| --- | --- |
-| SQLite database | `%LOCALAPPDATA%\IntelliFile\intellifile.sqlite3` |
-| Encrypted vault blobs | `%LOCALAPPDATA%\IntelliFile\vault\` |
-| Frontend production build | `frontend/dist/` |
-| Local model weights | `models/` (git-ignored) |
+Open **Folders**, enter an absolute folder path, and IntelliFile scans it on a background task. Hidden folders, `.git`, `node_modules`, `target`, symlinks and system folders are skipped; scans cap at 25,000 indexed files and depth 14.
 
-No data is written outside the machine. To start fresh, close the app and remove that folder.
-
-</details>
-
----
-
-## Architecture
-
-<a id="architecture"></a>
-
-```mermaid
-flowchart LR
-    subgraph UI["Frontend · React 19 + Vite + TypeScript"]
-      LP["Login portal"]
-      PG["Privacy & permissions gate"]
-      WS["Workspace / Search / Gallery"]
-      VV["Secure Vault"]
-    end
-
-    subgraph API["Backend · FastAPI on 127.0.0.1"]
-      AUTH["Auth service<br/>Argon2id · hashed sessions"]
-      PRIV["Privacy service<br/>policy · permissions · audit"]
-      VAULT["Vault service<br/>AES-256-GCM · PBKDF2"]
-      SEARCH["Retrieval engine<br/>FTS5 · vectors · OCR · VLM"]
-      DB[("SQLite · WAL<br/>foreign keys · secure delete")]
-    end
-
-    subgraph SHARE["Recipient side"]
-      HTML["Encrypted .html share file"]
-      BROWSER["Any modern browser<br/>WebCrypto PBKDF2 + AES-GCM"]
-    end
-
-    LP --> AUTH
-    AUTH --> DB
-    PG --> PRIV
-    PRIV --> DB
-    WS --> SEARCH
-    SEARCH --> DB
-    VV --> VAULT
-    VAULT --> DB
-    VAULT --> HTML
-    HTML --> BROWSER
-```
-
-### Hybrid retrieval
-
-| Branch | Technique | Purpose |
-| --- | --- | --- |
-| 1a | CLIP image embeddings | Visual similarity over photos and diagrams |
-| 1b | Local VLM document understanding | High-level tags, titles, objects |
-| 2 | SQLite FTS5 (BM25) | Fast lexical search over text and OCR |
-| 3 | Acronym & term expansion | `DBMS`, `DSA`, `OS`, etc. |
-| 4 | Filename & entity fuzzy match | Exact and near-name discovery |
-| 5 | Dense SBERT vectors | Semantic similarity in 384 dimensions |
-
-### Secure vault flow
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant S as Sender (app)
-    participant V as Vault service
-    participant D as SQLite + blob store
-    participant R as Recipient (browser)
-
-    S->>V: Upload file + share password
-    V->>V: Generate per-file key + nonces
-    V->>V: AES-256-GCM encrypt payload
-    V->>V: PBKDF2-SHA256 (600k) wraps file key
-    V->>D: Store ciphertext + metadata
-    V-->>S: Vault item + decryption key
-    S->>R: Send .html share file + password (separate channel)
-    R->>R: Enter password (2 attempts)
-    R->>R: WebCrypto unwrap key + decrypt + SHA-256 verify
-    R-->>R: Save original file locally
-```
-
----
-
-## Security & privacy
-
-<a id="security--privacy"></a>
-
-FILE XTRACTOR is built for local, offline use and applies defense-in-depth to local data:
-
-| Layer | Implementation |
-| --- | --- |
-| Passwords | Argon2id (memory-hard, per-password salt) |
-| Sessions | Random 256-bit bearer tokens stored only as SHA-256 hashes |
-| Brute force | Account lockout after 5 failed attempts for 60 seconds |
-| Vault files | AES-256-GCM, unique per-file key and nonces, AAD-bound |
-| Share password | PBKDF2-HMAC-SHA256, 600,000 iterations (WebCrypto compatible) |
-| Recipient decrypt | Client-side WebCrypto only; plaintext never sent to a server |
-| Vault share attempts | Exactly 2 password attempts, then locked overlay + tab close/blank |
-| Integrity | SHA-256 verification after decryption |
-| Database | SQLite WAL, `foreign_keys=ON`, `secure_delete=ON`, parameterized queries |
-| Privacy consent | Versioned policy acceptance + per-user permissions |
-| Audit | Append-only local trail for auth, privacy, and vault events |
-
-<details>
-<summary><b>Permissions you control after login</b></summary>
-
-| Permission | Default | What it enables |
-| --- | --- | --- |
-| Local file indexing | On | Scan folders you choose into the on-device index |
-| Document text extraction | On | Text + OCR extraction for searchable documents |
-| Image & media analysis | Off | Local thumbnails and media metadata |
-| Encrypted vault storage | On | AES-256-GCM encrypted files in the local vault |
-| Local diagnostics | Off | On-device logs for troubleshooting |
-| Local usage insights | Off | Private on-device usage statistics |
-
-Permissions are stored per user in `user_permissions` and can be changed on the next sign-in.
+Back in **Search files**, query names, paths and extracted text. Narrow by category (`DOCUMENT`, `IMAGE`, `VIDEO`, `AUDIO`, `CODE`, `ARCHIVE`, `OTHER`) and sort by relevance, date, size or name. Save useful queries for later.
+`Open` and `Reveal` hand the indexed file to your OS; deleting a result removes only the index record, never the file on disk.
 
 </details>
 
 <details>
-<summary><b>Threat model and honest limits</b></summary>
+<summary><strong>3. Browse the gallery and inspect storage</strong></summary>
 
-- The app is designed for a trusted local workstation. Anyone with OS-level access to your user profile and the unlocked app can read indexed metadata; full-disk encryption is recommended.
-- The SQLite database is not itself encrypted; only vault payloads and password/token hashes are protected cryptographically.
-- The recipient's `.html` share file runs locally in the browser. If the file is modified in transit, AES-GCM authentication fails and decryption is rejected.
-- No software is perfectly secure. See [SECURITY.md](SECURITY.md) for coordinated disclosure.
+**Gallery** shows image previews streamed through a sandboxed local endpoint with strict headers (`Content-Security-Policy: default-src 'none'; sandbox`, `nosniff`). Previews are allowed only for raster formats up to 32 MB and only after re-verifying that the path is inside an indexed folder.
+**Storage** summarizes indexed size and category breakdowns from local metadata.
 
 </details>
 
----
+<details>
+<summary><strong>4. Encrypt items in the vault and share them</strong></summary>
+
+In **Secure vault**, choose a file, enter a vault password and encrypt it. IntelliFile returns a one-time Base64 decryption key — copy it before leaving. The encrypted blob lives in your local SQLite database (`secure_delete` enabled).
+
+**Share file** downloads a standalone HTML page containing only the ciphertext. Send that page to the recipient, then send the decryption key and password through separate channels. The recipient opens the HTML locally; WebCrypto derives the wrapping key with 600,000 PBKDF2 iterations, decrypts the file key and file, and downloads the original. Nothing is uploaded.
+
+</details>
+
+<details>
+<summary><strong>5. Review activity and maintain the database</strong></summary>
+
+**Activity** shows the local audit trail: registration, login success/failure, logout, password changes, privacy acceptance, folder changes, search history changes, vault actions and maintenance. Members see their own entries; admins see all.
+
+**Settings** lets you change your password (revokes old sessions), inspect privacy acceptances, view local database health and — for admins — list users and run `PRAGMA optimize; ANALYZE; VACUUM`.
+
+</details>
+
+## Security model
+
+| Control | Implementation |
+|---|---|
+| Local-only binding | Server binds `127.0.0.1:{port}`; no LAN exposure |
+| DNS-rebinding protection | `Host` must be `127.0.0.1`, `localhost` or `[::1]` with optional port |
+| Cross-site request protection | Per-process HttpOnly `SameSite=Strict` `ifile_session` cookie required for all `/api/*` except `/api/health`; non-GET requests with an `Origin` header must match the local origin |
+| Session token handling | Random 256-bit token; only SHA-256 hash stored; sent via `X-Auth-Token` or Bearer; 7-day expiry; rotated on password change |
+| Password storage | Argon2id (random salt, PHC string) |
+| Lockout | 5 failed attempts → 60-second account lockout |
+| Response headers | CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, restrictive `Permissions-Policy`, `Cache-Control: no-store` |
+| Preview isolation | Image previews sent with `Content-Disposition: inline` and `Content-Security-Policy: default-src 'none'; sandbox` |
+| Vault cryptography | AES-256-GCM per-file key; PBKDF2-HMAC-SHA256 600,000 iterations wrapping; AAD-bound container; standalone HTML decrypts with WebCrypto |
+| Output encoding | HTML escaping + JSON/JS escaping for share filenames; `textContent` only in share page |
+| SQL | Parameterized queries; static FTS5 `MATCH`; escaped `LIKE` fallback |
+| Filesystem | Canonicalized indexed roots; path prefix re-verification before preview/open/reveal; symlinks not followed |
+| Extraction bounds | 2 MB text read, 10 MB per Office part with `take(cap+1)`, 200k chars max, 25k files/scan, 32 MB preview cap, 512 MB vault cap |
+| Resource cleanup | Folder deletion cascades index rows and FTS entries; `secure_delete` on SQLite |
+
+**Honest threat model:** IntelliFile protects a shared/local workspace boundary and vault artifacts; it is not a defense against malware or someone with full access to your Windows account. The SQLite database is not whole-database encrypted; only vault items are encrypted. Indexed source files retain their OS permissions. See [`docs/PRIVACY.md`](docs/PRIVACY.md) and [`SECURITY.md`](SECURITY.md).
+
+## Architecture at a glance
+
+```text
+Browser (localhost only)
+  Yew 0.21 WASM UI ── same-origin /api/* + X-Auth-Token
+        │
+Rust server (Axum 0.8 / Tokio)
+  local_guard (Host + cookie + Origin) → security headers → handlers
+  scanner.rs  crypto.rs  db.rs
+        │
+SQLite (bundled) + FTS5  ──  %LOCALAPPDATA%\IntelliFileRust\intellifile.db
+```
+
+- `src/main.rs` — startup, router, guards, validation, embedded SPA serving
+- `src/db.rs` — schema, FTS5 triggers, search, sessions, audit, vault, analytics
+- `src/crypto.rs` — Argon2id, SHA-256, AES-256-GCM, PBKDF2 600k, share HTML
+- `src/scanner.rs` — bounded WalkDir indexer and text extraction
+- `ui/src/` — Yew client (`api.rs` fetch wrapper, `main.rs` views/state)
+- `ui/dist/` — production Trunk bundle compiled into the server
+
+Deep dive: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) covers lifecycle, schema, API routes, crypto container layout and indexing bounds.
 
 ## Repository map
 
-<a id="repository-map"></a>
-
 ```text
-.
-├── README.md                  # this file
-├── LICENSE                    # Apache-2.0
-├── NOTICE                     # attribution notice
-├── SECURITY.md                # responsible disclosure
-├── CONTRIBUTING.md            # development workflow
-├── CODE_OF_CONDUCT.md         # community standards
-├── CHANGELOG.md               # notable changes
-├── requirements.txt           # Python runtime dependencies
-├── run.py                     # official entry point
-├── assets/
-│   └── banner.svg             # README hero art
-├── docs/
-│   ├── ARCHITECTURE.md        # deeper engineering notes
-│   ├── PRIVACY.md             # privacy model in plain language
-│   └── showcase.html          # standalone interactive UI demo
-├── frontend/
-│   └── src/
-│       ├── api/               # typed client + shared types
-│       └── components/
-│           ├── auth/          # LoginPortal
-│           ├── security/      # PrivacyOnboarding gate
-│           ├── vault/         # VaultView
-│           └── ...            # search, preview, gallery, persons
-├── src/intellifile/
-│   ├── api/server.py          # FastAPI routes + SPA hosting
-│   ├── auth_service.py        # accounts, hashed sessions, lockout
-│   ├── privacy_service.py     # policy, permissions, audit trail
-│   ├── vault_service.py       # AES-GCM vault + container parsing
-│   ├── vault_html.py          # browser-openable encrypted HTML
-│   ├── database.py            # SQLite schema + hardening pragmas
-│   └── ...                    # retrieval, OCR, vision, persons
-└── tests/                     # verification + benchmark suites
+├─ src/                    Rust backend (Axum server, crypto, DB, scanner)
+├─ ui/                     Yew + WASM client and Trunk build output
+├─ docs/
+│  ├─ ARCHITECTURE.md      Technical design and API reference
+│  ├─ PRIVACY.md           Full local privacy policy (v2026.1)
+│  └─ showcase.html        Interactive offline tour (single file)
+├─ scripts/
+│  ├─ build.ps1            Build UI/server and package release zip
+│  ├─ api_suite.ps1    API/security smoke test (22 groups)
+│  ├─ smoke_test.py        Python smoke test client
+│  ├─ ui_test.ps1          Start server + headless Chrome CDP harness
+│  ├─ ui_test.mjs          UI E2E flow (13 groups)
+│  └─ verify_share.mjs     Node WebCrypto standalone-share verifier
+├─ assets/banner.svg       README banner
+├─ dist/                   Ready-to-run Windows release zip + SHA-256
+├─ .github/                Issue templates
+├─ Cargo.toml              Server crate + workspace
+├─ run.bat                 One-click launcher for built executable
+└─ LICENSE, SECURITY.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md
 ```
-
----
 
 ## Testing
 
-The repository ships with local verification suites. Run them from the project root:
+Both suites start a throwaway server with a temporary data directory and non-default port so your real database is untouched.
 
 ```powershell
-python tests\run_all_tests.py
-python tests\test_realworld_regressions.py
-python tests\test_offline_verification.py
+# API + security smoke suite (22 groups)
+powershell -ExecutionPolicy Bypass -File scripts\\api_suite.ps1
+
+# UI end-to-end in headless Chrome via CDP (13 groups)
+powershell -ExecutionPolicy Bypass -File scripts\ui_test.ps1
 ```
 
-Frontend type-check and production build:
+The smoke suite covers local guards, headers, auth validation, lockout, privacy acceptance, folder scanning (including Unicode filenames and Office/PDF extraction), FTS filters/snippets/sorting, saved searches, history, storage analytics, vault encrypt/decrypt/share, password-change session revocation, audit scoping, admin role checks, cascade cleanup and logout. It also verifies the standalone share HTML decrypts correctly in Node WebCrypto. The UI suite drives registration, privacy consent, folder scan, search, gallery image preview, vault encryption/decryption download, storage, activity, maintenance and logout with zero browser errors.
 
-```powershell
-cd frontend
-npm run build
-```
+## Privacy
 
-> [!TIP]
-> Optional AI extras (Torch, sentence-transformers, OpenCV, local GGUF/VLM weights) are imported lazily. Missing extras reduce capability but never crash the core app.
+IntelliFile does not collect, transmit or sell any data. It makes no outbound network calls at run time, includes no analytics or crash reporting, and embeds every asset locally. See [`docs/PRIVACY.md`](docs/PRIVACY.md) for exactly what is stored locally and the honest limits of the design.
 
----
+## Contributing and security
 
-## FAQ
-
-<details>
-<summary><b>Does anything leave my machine?</b></summary>
-
-No. Runtime code has no telemetry, no external font/CDN requests, and the API binds to loopback only. The only way an encrypted file leaves is when you explicitly download and send a vault `.html` share file.
-</details>
-
-<details>
-<summary><b>How does the recipient decrypt an encrypted share file?</b></summary>
-
-They open the `.html` file in any modern browser, enter the share password, and the original file is decrypted locally with WebCrypto and downloaded. They get exactly two attempts; after two failures the page locks and closes or blanks the tab. No decryption key is needed in the browser flow.
-</details>
-
-<details>
-<summary><b>What if I forget the share password?</b></summary>
-
-The vault is zero-knowledge with respect to your share password: there is no recovery backdoor. You can still decrypt in-app if you have both the `FXK-...` decryption key and the password. Otherwise re-encrypt the original file from the source.
-</details>
-
-<details>
-<summary><b>Can I use it on a machine without a GPU?</b></summary>
-
-Yes. CPU-only operation is supported. Heavy vision and embedding branches are optional and degrade gracefully.
-</details>
-
-<details>
-<summary><b>Why Apache-2.0 instead of MIT?</b></summary>
-
-Apache-2.0 is permissive like MIT, but adds an explicit patent grant, trademark guidance, and a clear warranty/liability disclaimer — a safer fit for a security-focused project. See [LICENSE](LICENSE).
-</details>
-
----
-
-## Contributing
-
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening a pull request. For security issues, follow [SECURITY.md](SECURITY.md) instead of filing a public issue.
+Contributions are welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md). Please do **not** open public issues for vulnerabilities; follow [`SECURITY.md`](SECURITY.md) for private reporting.
 
 ## License
 
-Licensed under the **Apache License, Version 2.0**. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
-
-<p align="center">
-  <sub>Built for your files.</sub>
-</p>
+Apache License 2.0 — see [`LICENSE`](LICENSE).

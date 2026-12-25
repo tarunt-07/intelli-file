@@ -1,21 +1,20 @@
 * text=auto eol=lf
 
+*.exe binary
+*.zip binary
+*.wasm binary
 *.png binary
 *.jpg binary
 *.jpeg binary
 *.gif binary
-*.webp binary
 *.ico binary
-*.otf binary
+*.webp binary
+*.woff binary
+*.woff2 binary
 *.pdf binary
-*.gguf binary
-*.bin binary
-*.pt binary
-*.safetensors binary
-*.onnx binary
+*.db binary
+*.sqlite binary
 *.sqlite3 binary
-*.sqlite3-wal binary
-*.sqlite3-shm binary
 
 *.bat text eol=crlf
 *.cmd text eol=crlf
@@ -23,3 +22,5 @@
 
 docs/showcase.html linguist-documentation
 assets/banner.svg linguist-documentation
+ui/dist/** linguist-generated=true
+dist/*.zip binary

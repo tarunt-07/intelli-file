@@ -2,21 +2,21 @@
 
 ## Supported versions
 
-This project is developed as an offline application. Security fixes are
-applied to the current `main` branch. Older forks or modified builds are not
-supported.
+IntelliFile is a local-only application. Security fixes are applied to the
+current main/root development branch (and any release built from it). Older
+forks or modified builds are not supported.
 
 ## Reporting a vulnerability
 
 Please **do not open a public issue** for security problems.
 
-Instead, report privately to the maintainers with:
+Report privately to the maintainers with:
 
 1. A clear description of the issue and affected component.
 2. Reproduction steps or a proof of concept.
 3. The impact you believe it has (for example: plaintext exposure, auth bypass,
-   vault tampering, path traversal).
-4. Your environment (OS, Python version, browser) and any relevant logs.
+   vault tampering, path traversal, local API access from a web page).
+4. Your environment (OS, Rust version, browser) and any relevant logs.
 
 If GitHub private vulnerability reporting is enabled on the repository, use
 **Security → Report a vulnerability**. Otherwise contact the maintainer listed
@@ -29,33 +29,52 @@ fix and coordinated disclosure before publishing details.
 
 In scope:
 
-- Authentication and session handling (`src/intellifile/auth_service.py`)
-- Privacy policy, permissions, and audit logging (`privacy_service.py`)
-- Vault encryption, key derivation, and share-file decryption
-  (`vault_service.py`, `vault_html.py`)
-- API authorization and local server exposure (`src/intellifile/api/server.py`)
-- Database handling and schema migrations (`database.py`)
+- Authentication, session handling and lockout (`src/main.rs`, `src/crypto.rs`)
+- Privacy policy versioning and audit logging (`src/main.rs`, `src/db.rs`)
+- Local API boundary: Host validation, local cookie guard, same-origin check,
+  response headers and CSP (`src/main.rs`)
+- Vault encryption, key derivation, container format and share HTML escaping
+  (`src/crypto.rs`, `src/db.rs`)
+- File indexing bounds, key handling and text extraction (`src/scanner.rs`)
+- Embedded UI handling of tokens and untrusted file metadata (`ui/src/`)
 
 Out of scope:
 
 - Issues requiring an already-compromised operating system or unlocked admin
   account with full filesystem access.
 - Denial of service from intentionally enormous local files beyond documented
-  limits.
-- Missing features that are explicitly documented as optional or unsupported.
+  limits (for example >512 MB vault items, >25,000 files per scan, 32 MB image
+  previews, 2 MB/10 MB extraction caps).
+- Missing features documented as unsupported (whole-database encryption, OCR,
+  embeddings, cloud sync, multi-device sharing).
 - Vulnerabilities in third-party dependencies that are already publicly known;
   report those upstream, but feel free to notify us if they affect this app.
 
 ## Security design notes
 
-- The API binds to `127.0.0.1` and is intended for a single trusted workstation.
-- Passwords use Argon2id; session tokens are stored only as SHA-256 hashes.
-- Vault payloads use AES-256-GCM with per-file keys and AAD binding.
-- Share passwords derive a wrapping key with PBKDF2-HMAC-SHA256 (600k rounds).
-- Browser share files decrypt locally with WebCrypto and verify SHA-256.
-- SQLite runs in WAL mode with foreign keys and `secure_delete` enabled.
+- The server binds to `127.0.0.1` only and validates the `Host` header against
+  loopback names to block DNS rebinding.
+- A per-process HttpOnly, `SameSite=Strict` `ifile_session` cookie is required
+  for every `/api/*` route except `/api/health`.
+- State-changing requests with an `Origin` header must match the local origin.
+- Passwords use Argon2id. Session tokens are random 256-bit values stored only
+  as SHA-256 hashes and sent via `X-Auth-Token` or Bearer; they expire after
+  7 days. Five failed logins trigger a 60-second lockout; password changes
+  revoke all sessions.
+- Vault payloads use AES-256-GCM with per-file keys and AAD binding
+  (`intellifile-v1-wrap`, `intellifile-v1-data`).
+- Share passwords derive a wrapping key with PBKDF2-HMAC-SHA256 (600,000
+  iterations). Standalone HTML shares contain ciphertext only and decrypt
+  locally with WebCrypto using the password and one-time decryption key.
+- Share filenames are escaped for HTML and JavaScript contexts; share pages
+  write decrypted status with `textContent`.
+- Image previews are restricted to raster formats, re-verify paths inside
+  indexed roots, and are served with
+  `Content-Security-Policy: default-src 'none'; sandbox`.
+- SQLite runs in WAL mode with foreign keys, `secure_delete`, `trusted_schema=OFF`
+  and a busy timeout. Maintenance only runs `PRAGMA optimize`, `ANALYZE`, `VACUUM`.
 - The SQLite database itself is not encrypted at rest; use full-disk encryption
-  if your threat model requires it.
+  if your threat model requires it. Only vault items are encrypted.
 
 ## Safe harbor
 

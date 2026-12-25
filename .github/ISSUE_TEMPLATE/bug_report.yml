@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible problem in FILE XTRACTOR
+description: Report a reproducible problem in IntelliFile
 title: "[Bug]: "
 labels: ["bug", "needs-triage"]
 body:
@@ -19,9 +19,9 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Run ...
+        1. Start IntelliFile.exe and open http://127.0.0.1:8765
         2. Sign in as ...
-        3. Open ...
+        3. Open Folders / Search / Vault ...
         4. Observe ...
     validations:
       required: true
@@ -30,46 +30,49 @@ body:
     attributes:
       label: Area
       options:
-        - Authentication / login
-        - Privacy gate / permissions
-        - Secure Vault
-        - Search / indexing
-        - Gallery / preview
-        - Persons / face features
-        - Frontend UI
-        - Backend API
-        - Other
+        - Authentication / sessions / lockout
+        - Privacy gate
+        - Folders / indexing / extraction
+        - Search (FTS5 / filters / saved searches)
+        - Gallery / image previews
+        - Secure vault / share HTML
+        - Storage / Activity / Settings
+        - Yew / WASM frontend
+        - Axum backend API
+        - Packaging / release build
+        - Documentation
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Version or commit
-      description: Commit hash, release tag, or "main at <date>".
-  - type: textarea
+      label: Version / commit
+      description: Output of `/api/health` or the release tag/commit you built from.
+      placeholder: "1.0.0 / commit hash"
+    validations:
+      required: true
+  - type: input
     id: environment
     attributes:
       label: Environment
-      placeholder: |
-        OS: Windows 11
-        Python: 3.12.x
-        Node: 20.x
-        Browser: Chrome 130
-        Optional extras installed: Tesseract, Torch, model weights...
+      description: OS, browser, and whether you used the release zip or a source build.
+      placeholder: "Windows 11 x64, Chrome 131, release zip"
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
       label: Relevant logs or screenshots
-      description: Redact passwords, keys, tokens, and personal file paths.
+      description: Do not include passwords, decryption keys, vault contents, or private file paths.
       render: text
+    validations:
+      required: false
   - type: checkboxes
-    id: checks
+    id: checklist
     attributes:
       label: Checklist
       options:
-        - label: I searched existing issues for duplicates.
+        - label: I have removed secrets, tokens, keys, and private file contents from this report.
           required: true
-        - label: This report does not contain secrets or personal data.
+        - label: I am not reporting a security vulnerability here (I will follow SECURITY.md).
           required: true

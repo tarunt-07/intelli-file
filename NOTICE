@@ -1,7 +1,7 @@
-FILE XTRACTOR
-Copyright 2026 FILE XTRACTOR Authors
+IntelliFile
+Copyright 2026 IntelliFile Authors
 
-This product includes software developed as part of the FILE XTRACTOR project.
+This product includes software developed as part of the IntelliFile project.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -15,8 +15,12 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-Third-party components retain their own licenses. Notable runtime
-dependencies include FastAPI, Uvicorn, PySide6, Pillow, NumPy,
-cryptography, argon2-cffi, pypdf, python-docx, watchdog, pytesseract,
-sentence-transformers, React, and Vite. Refer to each project for its
-license terms before redistribution.
+Third-party components retain their own licenses. Notable runtime and build
+dependencies include Axum, Tokio, Tower, Hyper, Serde, Rusqlite (bundled
+SQLite), Argon2, AES-GCM, PBKDF2, SHA-2, rand, WalkDir, zip, RustEmbed,
+open, chrono, uuid, base64, Yew, WebAssembly bindings, gloo-net, gloo-timers,
+and Trunk. Refer to each project for its license terms before redistribution.
+
+This project is a full Rust rewrite of the earlier Python/React FILE XTRACTOR
+codebase. Earlier versions and their dependencies remain available in the
+repository history under their original licenses.

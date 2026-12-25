@@ -1,8 +1,1 @@
 blank_issues_enabled: false
-contact_links:
-  - name: Security vulnerability
-    url: https://github.com/tarunt-07/intelli-file/security/policy
-    about: Please report security issues privately following SECURITY.md, not as a public issue.
-  - name: Questions and ideas
-    url: https://github.com/tarunt-07/intelli-file/issues/new/choose
-    about: Open a feature request or bug report to discuss an idea.

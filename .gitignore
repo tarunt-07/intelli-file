@@ -1,74 +1,38 @@
-# Virtual Environment
-.venv/
-env/
-venv/
-ENV/
+# Rust build output
+/target/
+/ui/target/
+/ui/.trunk/
 
-# Python cache & compiled bytecode
-__pycache__/
-*.py[cod]
-*$py.class
-*.pyd
-
-# Local Database & Test Data
-*.sqlite
-*.sqlite3
+# Runtime data and secrets
 *.db
 *.db-journal
 *.db-wal
 *.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+data/
+vault/
 runtime-test-data/
 runtime-test-fixtures/
 
-# Logs & Temporary Files
+# Packaged binaries (release zip + checksum are committed)
+dist/IntelliFile.exe
+dist/_staging/
+
+# Logs, caches and temp files
 *.log
 *.tmp
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+ui/node_modules/
 .cache/
 scratch/
-electron_*.png
 
-# Large Model Weights (Downloaded via huggingface / local GGUF)
-models/*.gguf
-models/*.bin
-models/*.pt
-models/*.safetensors
-models/*.onnx
-
-# OS generated files
-.DS_Store
-Thumbs.db
-desktop.ini
-.env
-tests/annotated_validation/
-# ── Node / frontend ─────────────────────────────────────────────────────────
-node_modules/
-frontend/node_modules/
-frontend/.vite/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# ── Local runtime data & secrets ────────────────────────────────────────────
-data/
-vault/
-*.fxvault
-*.sqlite3-wal
-*.sqlite3-shm
-master.salt
-session.enc
-users.enc
-.env.*
-!.env.example
-
-# ── Models & large artifacts ────────────────────────────────────────────────
-models/**/*.gguf
-models/**/*.safetensors
-models/**/*.onnx
-models/**/*.pt
-models/**/*.bin
-
-# ── Editor / OS ─────────────────────────────────────────────────────────────
+# Editors and OS
 .vscode/
 .idea/
 *.swp
@@ -76,10 +40,7 @@ models/**/*.bin
 Thumbs.db
 desktop.ini
 
-# ── Test & benchmark artifacts ──────────────────────────────────────────────
-.pytest_cache/
-.coverage
-htmlcov/
-coverage.xml
-tests/**/*.log
-tests/**/*.tmp
+# Environment files
+.env
+.env.*
+!.env.example

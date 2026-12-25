@@ -1,24 +1,24 @@
 name: Feature request
-description: Suggest an improvement that keeps FILE XTRACTOR local-first
+description: Suggest an improvement for IntelliFile
 title: "[Feature]: "
-labels: ["enhancement", "needs-triage"]
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Please keep proposals compatible with the project constraint: no required network access at runtime.
+        IntelliFile is offline-only by design: no cloud sync, telemetry, CDNs, OCR/AI dependencies, or remote APIs. Please keep proposals aligned with that constraint.
   - type: textarea
     id: problem
     attributes:
       label: Problem or use case
-      description: What are you trying to do, and what gets in the way today?
+      description: What problem are you trying to solve?
     validations:
       required: true
   - type: textarea
-    id: proposal
+    id: solution
     attributes:
       label: Proposed solution
-      description: Describe the behavior you would like. Mention alternatives you considered.
+      description: Describe the behavior and any UI/API changes you imagine.
     validations:
       required: true
   - type: dropdown
@@ -26,29 +26,29 @@ body:
     attributes:
       label: Area
       options:
-        - Authentication / login
-        - Privacy gate / permissions
-        - Secure Vault
-        - Search / indexing
-        - Gallery / preview
-        - Persons / face features
-        - Frontend UI
-        - Backend API
+        - Search / indexing / extraction
+        - Gallery / previews
+        - Secure vault / sharing
+        - Accounts / security / audit
+        - Storage / Activity / Settings
+        - UI / accessibility / command palette
+        - Packaging / build / developer experience
         - Documentation
-        - Other
     validations:
       required: true
   - type: textarea
-    id: tradeoffs
+    id: alternatives
     attributes:
-      label: Privacy, security, or performance trade-offs
-      description: Note any new dependencies, storage, or crypto changes this would require.
+      label: Alternatives considered
+      description: Any workarounds or other approaches you considered.
+    validations:
+      required: false
   - type: checkboxes
-    id: checks
+    id: constraints
     attributes:
-      label: Checklist
+      label: Constraints
       options:
-        - label: I searched existing issues and discussions for duplicates.
+        - label: This feature does not require runtime network access or external services.
           required: true
-        - label: This feature can work fully offline.
+        - label: This feature does not require a new runtime dependency outside the Rust/Yew stack without prior discussion.
           required: true

@@ -1,0 +1,55 @@
+IntelliFile 1.0.0 - Windows x64 Quickstart
+============================================
+
+1. Extract IntelliFile-windows-x64.zip anywhere you like.
+2. Double-click IntelliFile.exe.
+3. Your default browser opens http://127.0.0.1:8765.
+4. Create the first local account (it becomes the workspace administrator).
+5. Read and accept the privacy policy (version 2026.1).
+6. Open "Folders", add a folder path, and let IntelliFile index it.
+7. Search text, browse the gallery, and encrypt private files in "Secure vault".
+
+Requirements
+------------
+- Windows 10/11 x64 (WebView2 not required; any modern browser works).
+- No installer, no admin rights, no Python, no Node.js, no internet connection.
+
+Where is my data stored?
+------------------------
+%LOCALAPPDATA%\IntelliFileRust\intellifile.db
+
+The SQLite database stores your account (Argon2id hash), search index,
+audit log, privacy acceptance timestamps and encrypted vault items.
+Indexed files themselves are never modified. Vault items are encrypted
+with AES-256-GCM; the per-file key is wrapped via PBKDF2-HMAC-SHA256
+(600,000 iterations). You can change the location with:
+
+  set INTELLIFILE_DATA_DIR=D:\MyPrivateData
+
+Optional settings
+-----------------
+  INTELLIFILE_PORT=8765      Local port on 127.0.0.1
+  INTELLIFILE_DATA_DIR=...   Local data folder
+  INTELLIFILE_NO_BROWSER=1   Do not auto-open the browser
+
+Security notes
+--------------
+- The server listens only on 127.0.0.1 and requires a per-process local
+  API cookie plus a session token for every state-changing API call.
+- No telemetry, cloud sync, CDN scripts, remote fonts or external APIs.
+- The SQLite database is not whole-database encrypted; only vault items
+  are encrypted. Indexed source files keep your normal OS permissions.
+- "Open" and "Reveal" hand paths to your operating system.
+- OCR, image recognition and AI embeddings are not included; search uses
+  SQLite FTS5 with a LIKE fallback over extracted text, names and paths.
+
+Verify the download
+-------------------
+Compare the SHA-256 hash of IntelliFile-windows-x64.zip with SHA256SUMS.txt:
+
+  certutil -hashfile IntelliFile-windows-x64.zip SHA256
+
+Full documentation: README.md, docs/ARCHITECTURE.md, docs/PRIVACY.md,
+and the offline interactive tour docs/showcase.html.
+
+License: Apache-2.0 (see LICENSE).

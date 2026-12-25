@@ -1,30 +1,28 @@
 ## Summary
 
-Describe the user-visible change and why it belongs in FILE XTRACTOR.
+Describe the user-visible change and why it is needed.
 
-## Related issue
+## Type
 
-Closes #
+- [ ] Bug fix
+- [ ] Feature / improvement
+- [ ] Documentation
+- [ ] Build / packaging / tests
+- [ ] Refactor with no behavior change
 
-## What changed
+## Verification
 
--
+Describe how you tested the change, including commands run:
 
-## How it was verified
+- [ ] `powershell -ExecutionPolicy Bypass -File scripts\build.ps1` (or explain why not)
+- [ ] `powershell -ExecutionPolicy Bypass -File scripts\api_suite.ps1`
+- [ ] `powershell -ExecutionPolicy Bypass -File scripts\ui_test.ps1` (if UI changed)
 
-- [ ] `python tests\run_all_tests.py`
-- [ ] `python tests\test_offline_verification.py`
-- [ ] `cd frontend && npm run build`
-- [ ] Manual check (describe below)
+## Checklist
 
-## Privacy and security checklist
-
-- [ ] No new required network calls at runtime
-- [ ] No secrets, keys, tokens, local databases, or vault blobs committed
-- [ ] No plaintext vault contents or credentials written to logs
-- [ ] Schema changes are additive and idempotent
-- [ ] Crypto/container changes are versioned and backward compatible
-
-## Screenshots or notes
-
-Add before/after images or notes for UI changes. Redact personal data.
+- [ ] Changes stay offline-only (no runtime network calls, CDNs, remote fonts or telemetry).
+- [ ] No passwords, decryption keys, tokens, vault plaintext or private paths are logged or committed.
+- [ ] Schema changes are additive/idempotent and never drop user data.
+- [ ] Crypto/container changes bump the version and remain backward compatible (or are called out explicitly).
+- [ ] Documentation and `CHANGELOG.md` are updated when behavior changes.
+- [ ] Release artifacts (`dist/IntelliFile-windows-x64.zip`, `dist/SHA256SUMS.txt`) are refreshed if the executable or UI bundle changed.

@@ -1,428 +1,933 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>FILE XTRACTOR · Interactive Showcase</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>IntelliFile — Interactive Offline Tour</title>
 <style>
-  :root { color-scheme: dark; --line: rgba(255,255,255,.1); --soft: rgba(255,255,255,.42); }
+  :root {
+    color-scheme: dark;
+    --bg: #07090a;
+    --panel: rgba(17, 21, 19, .88);
+    --panel-2: rgba(23, 28, 25, .8);
+    --line: rgba(255, 255, 255, .09);
+    --line-strong: rgba(255, 255, 255, .16);
+    --text: #f3f6f4;
+    --soft: rgba(243, 246, 244, .55);
+    --faint: rgba(243, 246, 244, .32);
+    --green: #5ee58b;
+    --green-strong: #16b45e;
+    --green-dim: rgba(22, 180, 94, .14);
+    --red: #fda4af;
+    --amber: #fcd34d;
+    --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { min-height: 100%; }
   body {
-    margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-    padding: 28px 18px 44px; color: #f4f4f5;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 26px 16px 38px;
+    color: var(--text);
     background:
-      radial-gradient(circle at 76% 12%, rgba(255,255,255,.06), transparent 30%),
-      radial-gradient(circle at 16% 88%, rgba(255,255,255,.04), transparent 32%),
-      linear-gradient(145deg, #0a0a0b, #030304 58%, #08080a);
+      radial-gradient(circle at 82% 8%, rgba(22, 180, 94, .16), transparent 34%),
+      radial-gradient(circle at 12% 92%, rgba(22, 180, 94, .08), transparent 34%),
+      linear-gradient(150deg, #0a0e0c, #050707 58%, #080b09);
     font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .top { width: 100%; max-width: 980px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  button, input { font: inherit; }
+  button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+  .top {
+    width: 100%;
+    max-width: 1020px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
   .brand { display: flex; align-items: center; gap: 10px; }
-  .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #f4f4f5; color: #0a0a0b; font-weight: 800; font-size: 13px; }
-  .brand-name { font-size: 12px; font-weight: 600; letter-spacing: .16em; color: rgba(255,255,255,.62); }
-  .tabs { display: flex; gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.03); }
-  .tabs button { border: 0; background: transparent; color: var(--soft); font-size: 10.5px; font-weight: 600; padding: 7px 12px; border-radius: 9px; cursor: pointer; }
-  .tabs button.active { background: #f4f4f5; color: #0a0a0b; }
-  .tabs button:disabled { opacity: .35; cursor: not-allowed; }
-  .stage { width: 100%; max-width: 980px; position: relative; }
+  .brand-mark {
+    width: 36px; height: 36px; display: grid; place-items: center;
+    border-radius: 11px; border: 1px solid rgba(22, 180, 94, .45);
+    background: linear-gradient(160deg, #153324, #0a130e);
+    color: var(--green); font-weight: 700; font-size: 15px;
+  }
+  .brand-name { font-size: 11px; font-weight: 600; letter-spacing: .17em; color: rgba(255, 255, 255, .65); }
+  .brand-sub { display: block; margin-top: 2px; font-size: 9px; letter-spacing: .06em; color: var(--faint); font-weight: 400; }
+  .tabs {
+    display: flex; gap: 4px; padding: 4px; border-radius: 13px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, .03);
+  }
+  .tabs button {
+    border: 0; background: transparent; color: var(--soft);
+    font-size: 11px; font-weight: 600; padding: 8px 13px; border-radius: 9px;
+    cursor: pointer; transition: .18s;
+  }
+  .tabs button:hover { color: #fff; }
+  .tabs button.active { background: var(--text); color: #07100b; }
+  .stage { width: 100%; max-width: 1020px; position: relative; }
   .scene { display: none; }
-  .scene.active { display: block; animation: rise .35s cubic-bezier(.2,.8,.2,1); }
-  @keyframes rise { from { opacity: 0; transform: translateY(9px); } }
+  .scene.active { display: block; animation: rise .3s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
-  /* Loader */
-  .loader { display: grid; justify-items: center; text-align: center; padding: 46px 0 30px; }
-  .orb { position: relative; width: 148px; height: 148px; display: grid; place-items: center; margin-bottom: 14px; }
-  .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.16); animation: ring 2.8s cubic-bezier(.2,.6,.3,1) infinite; }
-  .ring.r2 { inset: 17px; animation-delay: .45s; }
-  .ring.r3 { inset: 34px; animation-delay: .9s; }
-  .core { position: relative; z-index: 1; width: 74px; height: 74px; display: grid; place-items: center; border-radius: 22px; border: 1px solid rgba(255,255,255,.16); background: linear-gradient(160deg,#1b1b1e,#09090a); box-shadow: 0 0 0 8px rgba(255,255,255,.022), 0 22px 60px rgba(0,0,0,.65); animation: float 3.6s ease-in-out infinite; }
-  @keyframes ring { 0% { transform: scale(.74); opacity: .55; } 100% { transform: scale(1.08); opacity: 0; } }
-  @keyframes float { 50% { transform: translateY(-5px); } }
-  .eyebrow { font-size: 9px; font-weight: 600; letter-spacing: .2em; color: rgba(255,255,255,.34); }
-  .loader h1 { margin: 12px 0 4px; font-size: 27px; font-weight: 500; letter-spacing: -.035em; }
-  .step { min-height: 18px; font-size: 11.5px; color: var(--soft); }
-  .progress { width: 260px; max-width: 78%; height: 3px; margin: 16px 0; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
-  .progress span { display: block; width: 42%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); animation: scan 1.35s ease-in-out infinite; }
-  @keyframes scan { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
-  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-  .chip { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.032); font-size: 9.5px; color: rgba(255,255,255,.52); }
+  /* Shared surfaces */
+  .card {
+    border: 1px solid var(--line); border-radius: 22px; background: var(--panel);
+    box-shadow: 0 36px 100px rgba(0, 0, 0, .62), inset 0 1px rgba(255, 255, 255, .05);
+    overflow: hidden;
+  }
+  .card-head { padding: 22px 26px 15px; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+  .card-body { padding: 18px 26px; display: grid; gap: 16px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px;
+    border-radius: 999px; border: 1px solid rgba(94, 229, 139, .22);
+    background: rgba(94, 229, 139, .07); font-size: 8px; font-weight: 700;
+    letter-spacing: .14em; color: var(--green); text-transform: uppercase;
+  }
+  .card-head h2 { margin: 12px 0 5px; font-size: 25px; font-weight: 550; letter-spacing: -.03em; }
+  .card-head p { margin: 0; max-width: 680px; font-size: 11.5px; line-height: 1.7; color: var(--soft); }
+  .scene-title { margin: 0 0 4px; font-size: 23px; font-weight: 550; letter-spacing: -.03em; }
+  .scene-sub { margin: 0; font-size: 11.5px; line-height: 1.65; color: var(--soft); max-width: 720px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 40px; padding: 0 16px; border: 0; border-radius: 11px;
+    background: var(--green); color: #04120a; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; transition: .18s; box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+  }
+  .btn:hover:not(:disabled) { background: #7bf0a1; transform: translateY(-1px); }
+  .btn:disabled { opacity: .38; cursor: not-allowed; transform: none; }
+  .btn.ghost {
+    background: rgba(255, 255, 255, .055); color: var(--text);
+    border: 1px solid var(--line-strong); box-shadow: none;
+  }
+  .btn.ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .1); }
+  .btn.tiny { min-height: 28px; padding: 0 10px; font-size: 10px; border-radius: 8px; }
+  .field-label { display: block; margin: 0 0 6px; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .45); }
+  .input {
+    width: 100%; min-height: 42px; padding: 0 12px; border-radius: 10px;
+    border: 1px solid var(--line-strong); background: rgba(0, 0, 0, .35);
+    color: #fff; font-size: 12.5px; outline: none;
+  }
+  .input:focus { border-color: rgba(94, 229, 139, .62); box-shadow: 0 0 0 3px rgba(94, 229, 139, .08); }
+  .input::placeholder { color: var(--faint); }
+  .msg { min-height: 18px; font-size: 10.5px; line-height: 1.5; color: var(--soft); }
+  .msg.error { color: var(--red); }
+  .msg.ok { color: var(--green); }
+  .pill { display: inline-block; padding: 4px 8px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); font-size: 9px; color: var(--soft); }
+  .mono { font-family: var(--mono); }
 
-  /* Cards */
-  .card { border: 1px solid rgba(255,255,255,.11); border-radius: 22px; background: rgba(16,16,18,.86); box-shadow: 0 40px 110px rgba(0,0,0,.66), inset 0 1px rgba(255,255,255,.05); overflow: hidden; backdrop-filter: blur(30px); }
-  .card-head { padding: 24px 28px 16px; border-bottom: 1px solid rgba(255,255,255,.06); }
-  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.05); font-size: 8px; font-weight: 600; letter-spacing: .14em; color: rgba(255,255,255,.6); }
-  .card-head h2 { margin: 13px 0 6px; font-size: 25px; font-weight: 500; letter-spacing: -.035em; }
-  .card-head p { margin: 0; max-width: 620px; font-size: 11px; line-height: 1.7; color: var(--soft); }
-  .card-body { padding: 18px 28px; display: grid; gap: 18px; }
-  .label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 9px; }
-  .label span { font-size: 9px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.48); }
-  .label small { font-size: 9px; color: rgba(255,255,255,.28); }
-  .sections { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .section { display: flex; gap: 10px; padding: 12px; border-radius: 13px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.025); }
-  .section b { display: block; font-size: 11px; font-weight: 600; color: rgba(255,255,255,.88); }
-  .section p { margin: 3px 0 0; font-size: 9.5px; line-height: 1.55; color: rgba(255,255,255,.38); }
-  .ico { width: 30px; height: 30px; flex-shrink: 0; display: grid; place-items: center; border-radius: 9px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.05); font-size: 13px; color: rgba(255,255,255,.75); }
-  .perms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .perm { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.02); }
-  .perm.on { border-color: rgba(255,255,255,.15); background: rgba(255,255,255,.05); }
-  .perm-copy { flex: 1; min-width: 0; }
-  .perm-copy b { display: block; font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,.85); }
-  .perm-copy small { display: block; margin-top: 2px; font-size: 9px; line-height: 1.45; color: rgba(255,255,255,.36); }
-  .switch { width: 38px; height: 22px; flex-shrink: 0; position: relative; border-radius: 999px; border: 1px solid rgba(255,255,255,.13); background: rgba(0,0,0,.36); cursor: pointer; transition: .2s; }
-  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.46); transition: .2s cubic-bezier(.2,.8,.2,1); }
-  .switch.on { background: #f4f4f5; border-color: #f4f4f5; }
-  .switch.on::after { left: 18px; background: #0a0a0b; }
-  .card-foot { padding: 14px 28px 18px; border-top: 1px solid rgba(255,255,255,.07); background: rgba(0,0,0,.24); display: grid; gap: 10px; }
-  .agree { display: flex; align-items: flex-start; gap: 9px; font-size: 10px; line-height: 1.55; color: rgba(255,255,255,.52); cursor: pointer; user-select: none; }
-  .agree input { position: absolute; opacity: 0; }
-  .box { width: 17px; height: 17px; flex-shrink: 0; display: grid; place-items: center; border-radius: 5px; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.32); color: transparent; font-size: 11px; }
-  .agree.checked .box { background: #f4f4f5; border-color: #f4f4f5; color: #0a0a0b; }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .note { font-size: 9px; color: rgba(255,255,255,.26); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 16px; border: 0; border-radius: 11px; background: #f4f4f5; color: #09090b; font-size: 11px; font-weight: 600; cursor: pointer; transition: .18s; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
-  .btn:hover:not(:disabled) { background: #fff; transform: translateY(-1px); }
-  .btn:disabled { opacity: .4; cursor: not-allowed; }
-  .btn.ghost { background: rgba(255,255,255,.06); color: #fff; border: 1px solid rgba(255,255,255,.12); box-shadow: none; }
-  .success { text-align: center; padding: 30px 20px; display: grid; justify-items: center; gap: 8px; }
-  .success .check { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 15px; border: 1px solid rgba(52,211,153,.28); background: rgba(52,211,153,.1); color: #34d399; font-size: 24px; }
-  .success h2 { margin: 4px 0 0; font-size: 20px; font-weight: 600; }
-  .success p { margin: 0; max-width: 360px; font-size: 10.5px; line-height: 1.6; color: var(--soft); }
+  /* Privacy loader */
+  .loader { display: grid; justify-items: center; text-align: center; padding: 54px 0 46px; }
+  .orb { position: relative; width: 126px; height: 126px; display: grid; place-items: center; margin-bottom: 10px; }
+  .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(94, 229, 139, .25); animation: ring 2.4s cubic-bezier(.2, .6, .3, 1) infinite; }
+  .ring.r2 { inset: 16px; animation-delay: .4s; }
+  .ring.r3 { inset: 32px; animation-delay: .8s; }
+  .core {
+    position: relative; z-index: 1; width: 64px; height: 64px; display: grid; place-items: center;
+    border-radius: 20px; border: 1px solid rgba(94, 229, 139, .3);
+    background: linear-gradient(160deg, #173324, #08100b);
+    color: var(--green); box-shadow: 0 0 0 8px rgba(94, 229, 139, .03), 0 18px 50px rgba(0, 0, 0, .6);
+    animation: float 3.4s ease-in-out infinite;
+  }
+  @keyframes ring { 0% { transform: scale(.74); opacity: .6; } 100% { transform: scale(1.08); opacity: 0; } }
+  @keyframes float { 50% { transform: translateY(-4px); } }
+  .eyebrow { font-size: 9px; font-weight: 600; letter-spacing: .2em; color: var(--faint); text-transform: uppercase; }
+  .loader h1 { margin: 11px 0 5px; font-size: 25px; font-weight: 500; letter-spacing: -.03em; }
+  .loader .step { min-height: 18px; font-size: 11px; color: var(--soft); }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 16px; }
+  .chip { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); font-size: 9.5px; color: rgba(255, 255, 255, .52); }
+
+  /* Privacy policy */
+  .policy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .policy-item {
+    display: flex; gap: 10px; padding: 13px; border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .022);
+  }
+  .policy-check {
+    width: 26px; height: 26px; flex-shrink: 0; display: grid; place-items: center;
+    border-radius: 9px; border: 1px solid rgba(94, 229, 139, .2); background: var(--green-dim);
+    color: var(--green); font-size: 12px; font-weight: 700;
+  }
+  .policy-item b { display: block; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, .9); }
+  .policy-item p { margin: 3px 0 0; font-size: 9.8px; line-height: 1.58; color: rgba(255, 255, 255, .43); }
+  .consent-box {
+    display: flex; align-items: flex-start; gap: 10px; padding: 13px 14px;
+    border-radius: 13px; border: 1px solid var(--line); background: rgba(0, 0, 0, .24);
+    font-size: 10.5px; line-height: 1.55; color: var(--soft); cursor: pointer; user-select: none;
+  }
+  .consent-box input { position: absolute; opacity: 0; pointer-events: none; }
+  .checkbox {
+    width: 18px; height: 18px; flex-shrink: 0; display: grid; place-items: center;
+    border-radius: 5px; border: 1px solid rgba(255, 255, 255, .26); background: rgba(0, 0, 0, .3);
+    color: transparent; font-size: 11px; font-weight: 800; transition: .15s;
+  }
+  .consent-box input:checked + .checkbox { background: var(--green); border-color: var(--green); color: #04120a; }
+  .consent-box input:focus-visible + .checkbox { outline: 2px solid var(--green); outline-offset: 2px; }
+  .consent-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .note { font-size: 9.5px; line-height: 1.5; color: var(--faint); }
+  .success { text-align: center; padding: 30px 20px 20px; display: grid; justify-items: center; gap: 8px; }
+  .success .big-check {
+    width: 56px; height: 56px; display: grid; place-items: center; border-radius: 16px;
+    border: 1px solid rgba(94, 229, 139, .3); background: rgba(94, 229, 139, .1);
+    color: var(--green); font-size: 24px;
+  }
+  .success h2 { margin: 4px 0 0; font-size: 21px; font-weight: 600; }
+  .success p { margin: 0; max-width: 430px; font-size: 11px; line-height: 1.65; color: var(--soft); }
+  .success-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+
+  /* Search scene */
+  .search-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .search-box { position: relative; flex: 1; min-width: 220px; }
+  .search-box svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .search-box input { padding-left: 38px; min-height: 44px; font-size: 13px; }
+  .folder-bar {
+    display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: rgba(0, 0, 0, .26); font-size: 10.5px; color: var(--soft);
+  }
+  .folder-bar code { font-family: var(--mono); font-size: 10px; color: rgba(255, 255, 255, .74); }
+  .folder-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px rgba(94, 229, 139, .6); flex-shrink: 0; }
+  .cat-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .cat-btn {
+    padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .03); color: var(--soft); font-size: 9.5px;
+    font-weight: 600; letter-spacing: .06em; cursor: pointer; transition: .15s;
+  }
+  .cat-btn:hover { color: #fff; border-color: var(--line-strong); }
+  .cat-btn.active { background: var(--green); border-color: var(--green); color: #04120a; }
+  .suggest { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 9.5px; color: var(--faint); }
+  .suggest button {
+    border: 1px solid var(--line); background: transparent; color: var(--soft);
+    border-radius: 999px; padding: 4px 8px; font-size: 9.5px; cursor: pointer;
+  }
+  .suggest button:hover { color: #fff; border-color: var(--line-strong); }
+  .result-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 10px; color: var(--faint); }
+  .results { display: grid; gap: 8px; }
+  .result {
+    display: flex; gap: 12px; align-items: flex-start; padding: 12px 13px;
+    border-radius: 13px; border: 1px solid rgba(255, 255, 255, .07);
+    background: rgba(255, 255, 255, .022); transition: .15s;
+  }
+  .result:hover { border-color: rgba(94, 229, 139, .25); background: rgba(255, 255, 255, .035); }
+  .ftype {
+    width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center;
+    border-radius: 10px; border: 1px solid var(--line); font-size: 8px; font-weight: 700;
+    letter-spacing: .05em; background: rgba(255, 255, 255, .04); color: var(--soft);
+  }
+  .ftype.document { color: #93c5fd; border-color: rgba(147, 197, 253, .22); background: rgba(147, 197, 253, .08); }
+  .ftype.code { color: #fcd34d; border-color: rgba(252, 211, 77, .22); background: rgba(252, 211, 77, .08); }
+  .ftype.image { color: #f0abfc; border-color: rgba(240, 171, 252, .22); background: rgba(240, 171, 252, .08); }
+  .result-main { flex: 1; min-width: 0; }
+  .result-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .result-title b { font-size: 12.5px; font-weight: 600; overflow-wrap: anywhere; }
+  .result-path { margin-top: 2px; font-family: var(--mono); font-size: 9px; color: var(--faint); overflow-wrap: anywhere; }
+  .result-snippet { margin: 6px 0 0; font-size: 10.5px; line-height: 1.55; color: rgba(255, 255, 255, .5); overflow-wrap: anywhere; }
+  .result-snippet mark, .result-title mark { background: rgba(94, 229, 139, .2); color: #c9ffd9; border-radius: 3px; padding: 0 2px; }
+  .result-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 7px; font-size: 9px; color: var(--faint); }
+  .empty-results { padding: 26px 14px; text-align: center; border: 1px dashed var(--line); border-radius: 13px; color: var(--faint); font-size: 11px; }
+  .scan-progress { height: 3px; border-radius: 999px; background: rgba(255, 255, 255, .07); overflow: hidden; }
+  .scan-progress span { display: block; height: 100%; width: 0; background: var(--green); transition: width .7s ease; }
 
   /* Vault scene */
-  .vault-wrap { display: grid; place-items: center; padding: 14px 0; }
-  .vault { width: min(420px, 100%); border: 1px solid rgba(255,255,255,.12); border-radius: 20px; background: rgba(20,20,22,.9); box-shadow: 0 32px 90px rgba(0,0,0,.6); padding: 26px 24px 20px; }
-  .vault .lock { width: 52px; height: 52px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 15px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); font-size: 21px; }
-  .vault h2 { margin: 0 0 5px; text-align: center; font-size: 17px; font-weight: 600; }
-  .vault .sub { margin: 0 0 16px; text-align: center; font-size: 10.5px; line-height: 1.55; color: var(--soft); }
-  .file { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; padding: 9px 10px; border-radius: 11px; border: 1px solid rgba(255,255,255,.08); background: rgba(0,0,0,.3); }
-  .file .fi { width: 28px; height: 28px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: rgba(255,255,255,.05); font-size: 12px; }
-  .file b { display: block; font-size: 10.5px; font-weight: 500; }
-  .file small { display: block; margin-top: 1px; font-size: 8.5px; color: rgba(255,255,255,.32); }
-  .field { position: relative; display: flex; align-items: center; }
-  .field input { width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.1); background: rgba(0,0,0,.34); color: #fff; font-size: 12px; outline: none; }
-  .field input:focus { border-color: rgba(255,255,255,.32); box-shadow: 0 0 0 3px rgba(255,255,255,.045); }
-  .field input::placeholder { color: rgba(255,255,255,.24); }
-  .vault .btn { width: 100%; margin-top: 12px; }
-  .msg { min-height: 17px; margin-top: 10px; text-align: center; font-size: 9.5px; line-height: 1.45; color: var(--soft); }
-  .msg.error { color: #fda4af; }
-  .dots { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 10px; }
-  .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.18); }
-  .dots i.live { background: rgba(255,255,255,.6); }
-  .dots span { margin-left: 5px; font-size: 9px; color: rgba(255,255,255,.3); }
-  .locked { text-align: center; padding: 14px 0; }
-  .locked .lock { border-color: rgba(244,63,94,.3); background: rgba(244,63,94,.09); color: #fda4af; }
-  .shake { animation: shake .32s ease; }
-  @keyframes shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
-  .hint { text-align: center; margin-top: 14px; font-size: 9px; color: rgba(255,255,255,.26); }
-  .hint code { color: rgba(255,255,255,.6); background: rgba(255,255,255,.06); padding: 2px 5px; border-radius: 4px; }
-  .footer { margin-top: 22px; font-size: 9px; color: rgba(255,255,255,.24); text-align: center; }
-  @media (max-width: 760px) { .sections, .perms { grid-template-columns: 1fr; } .card-head, .card-body, .card-foot { padding-left: 18px; padding-right: 18px; } }
-  @media (prefers-reduced-motion: reduce) { .ring, .core, .progress span, .scene.active { animation: none !important; } }
+  .vault-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .mini-card {
+    border: 1px solid var(--line); border-radius: 17px; background: var(--panel-2);
+    padding: 17px; display: grid; gap: 11px; min-width: 0;
+  }
+  .mini-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mini-head h3 { margin: 0; font-size: 13.5px; font-weight: 600; }
+  .mini-tag {
+    padding: 4px 7px; border-radius: 999px; border: 1px solid rgba(94, 229, 139, .24);
+    background: var(--green-dim); color: var(--green); font-size: 8px; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase;
+  }
+  .mini-tag.alt { color: #93c5fd; border-color: rgba(147, 197, 253, .24); background: rgba(147, 197, 253, .08); }
+  .mini-copy { margin: 0; font-size: 10px; line-height: 1.58; color: var(--soft); }
+  .field-hint { margin: -5px 0 0; font-size: 9px; line-height: 1.45; color: var(--faint); }
+  .out-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; font-size: 9.5px; color: var(--faint); }
+  .code-block {
+    display: block; width: 100%; padding: 10px; border-radius: 9px;
+    border: 1px solid var(--line); background: rgba(0, 0, 0, .36);
+    font-family: var(--mono); font-size: 9.5px; line-height: 1.5; color: var(--green);
+    overflow-wrap: anywhere; user-select: all;
+  }
+  .kv { display: flex; justify-content: space-between; gap: 10px; font-size: 9.5px; color: var(--faint); }
+  .kv b { font-weight: 500; color: rgba(255, 255, 255, .6); text-align: right; }
+  .blob-preview {
+    padding: 8px 9px; border-radius: 9px; border: 1px dashed var(--line);
+    background: rgba(0, 0, 0, .2); font-family: var(--mono); font-size: 8.5px;
+    line-height: 1.45; color: rgba(255, 255, 255, .3); overflow-wrap: anywhere;
+    max-height: 72px; overflow: hidden;
+  }
+  .btn-row { display: flex; gap: 7px; flex-wrap: wrap; }
+  .share-result {
+    padding: 11px 12px; border-radius: 11px; border: 1px solid rgba(94, 229, 139, .22);
+    background: rgba(94, 229, 139, .055);
+  }
+  .share-result b { display: block; font-size: 10px; font-weight: 600; color: var(--green); margin-bottom: 5px; }
+  .plaintext {
+    margin: 0; padding: 9px; border-radius: 8px; background: rgba(0, 0, 0, .34);
+    font-family: var(--mono); font-size: 9.5px; line-height: 1.55; color: rgba(255, 255, 255, .8);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .divider-note { display: flex; align-items: center; gap: 8px; }
+  .divider-note::before, .divider-note::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .footer { margin-top: 20px; font-size: 9.5px; line-height: 1.6; color: var(--faint); text-align: center; max-width: 720px; }
+  .footer code { color: rgba(255, 255, 255, .54); background: rgba(255, 255, 255, .05); padding: 1px 5px; border-radius: 4px; }
+
+  @media (max-width: 800px) {
+    .policy-grid, .vault-grid { grid-template-columns: 1fr; }
+    .card-head, .card-body { padding-left: 17px; padding-right: 17px; }
+    .top { justify-content: center; }
+    .tabs { width: 100%; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ring, .core, .scene.active { animation: none !important; }
+    * { transition: none !important; }
+  }
 </style>
 </head>
 <body>
-  <div class="top">
+  <header class="top">
     <div class="brand">
-      <span class="brand-mark">X</span>
-      <span class="brand-name">FILE XTRACTOR · INTERACTIVE SHOWCASE</span>
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 7.6-7 9-4.1-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      </span>
+      <span class="brand-name">INTELLIFILE
+        <span class="brand-sub">Interactive offline tour — no network required</span>
+      </span>
     </div>
-    <div class="tabs" role="tablist" aria-label="Showcase scenes">
-      <button type="button" class="active" data-tab="privacy" role="tab">Privacy gate</button>
-      <button type="button" data-tab="vault" role="tab" id="vaultTab">Vault share</button>
-      <button type="button" data-tab="reset" role="tab">Reset</button>
-    </div>
-  </div>
+    <nav class="tabs" role="tablist" aria-label="Tour scenes">
+      <button type="button" class="tab active" role="tab" aria-selected="true" aria-controls="scene-privacy" data-tab="privacy" id="tab-privacy">Privacy gate</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="scene-search" data-tab="search" id="tab-search">Search &amp; index</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="scene-vault" data-tab="vault" id="tab-vault">Vault share</button>
+    </nav>
+  </header>
 
-  <div class="stage">
-    <!-- Privacy scene -->
-    <section class="scene active" id="scene-privacy" aria-label="Privacy gate demo">
+  <main class="stage">
+    <!-- ============ PRIVACY ============ -->
+    <section class="scene active" id="scene-privacy" role="tabpanel" aria-labelledby="tab-privacy">
       <div id="privacyLoader">
         <div class="loader">
           <div class="orb" aria-hidden="true">
             <span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span>
             <span class="core">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 7.6-7 9-4.1-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 7.6-7 9-4.1-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
             </span>
           </div>
-          <div class="eyebrow">FILE XTRACTOR · PRIVATE WORKSPACE</div>
-          <h1>Securing your workspace</h1>
-          <p class="step" id="loaderStep">Verifying your encrypted local database...</p>
-          <div class="progress" aria-hidden="true"><span></span></div>
-          <div class="chips">
+          <div class="eyebrow">IntelliFile · local workspace</div>
+          <h1>Loading your local workspace</h1>
+          <p class="step" id="loaderStep">Checking local SQLite database…</p>
+          <div class="chips" aria-hidden="true">
             <span class="chip">Offline only</span>
-            <span class="chip">AES-256-GCM</span>
             <span class="chip">Argon2id</span>
-            <span class="chip">Zero telemetry</span>
+            <span class="chip">SQLite FTS5</span>
+            <span class="chip">AES-256-GCM vault</span>
+            <span class="chip">No telemetry</span>
           </div>
         </div>
       </div>
 
-      <div class="card" id="privacyCard" hidden>
+      <div class="card" id="policyCard" hidden>
         <div class="card-head">
-          <span class="badge">PRIVACY &amp; DATA PROTECTION · v2026.1</span>
+          <span class="badge">Privacy &amp; data protection · policy 2026.1</span>
           <h2>Your files stay yours.</h2>
-          <p>Here is exactly how FILE XTRACTOR stores your data, and what you allow it to do on this device. Everything runs locally — nothing is uploaded, synced, or tracked.</p>
+          <p>Here is exactly what IntelliFile stores on this computer and what it never does. Everything runs locally — nothing is uploaded, synced, or tracked. This tour is a faithful, self-contained simulation of the real privacy gate.</p>
         </div>
         <div class="card-body">
-          <div>
-            <div class="label"><span>Our commitments</span><small>Policy v2026.1</small></div>
-            <div class="sections">
-              <article class="section"><span class="ico">S</span><div><b>100% offline by design</b><p>No telemetry, cloud sync, or external APIs. Your files never leave this machine.</p></div></article>
-              <article class="section"><span class="ico">L</span><div><b>Encrypted at rest</b><p>Vault files use AES-256-GCM with per-file keys and a PBKDF2-derived wrapping key.</p></div></article>
-              <article class="section"><span class="ico">K</span><div><b>Credentials protected</b><p>Argon2id password hashes and SHA-256 session token hashes only.</p></div></article>
-              <article class="section"><span class="ico">E</span><div><b>You control deletion</b><p>Deleting a vault item removes its blob and metadata; secure_delete is enabled.</p></div></article>
-            </div>
+          <div class="policy-grid">
+            <article class="policy-item">
+              <span class="policy-check" aria-hidden="true">1</span>
+              <div><b>Offline by design</b><p>No telemetry, cloud sync, remote fonts or external APIs. The server listens only on <span class="mono">127.0.0.1</span> and every asset is embedded in one executable.</p></div>
+            </article>
+            <article class="policy-item">
+              <span class="policy-check" aria-hidden="true">2</span>
+              <div><b>Your files stay yours</b><p>Indexing is read-only and only touches folders you explicitly add. The local SQLite index stores metadata and extracted text to power instant search.</p></div>
+            </article>
+            <article class="policy-item">
+              <span class="policy-check" aria-hidden="true">3</span>
+              <div><b>Accounts &amp; sessions</b><p>Argon2id password hashes, random 256-bit session tokens stored only as SHA-256 hashes, 7-day expiry, and a 60-second lockout after five failed attempts.</p></div>
+            </article>
+            <article class="policy-item">
+              <span class="policy-check" aria-hidden="true">4</span>
+              <div><b>Vault encryption</b><p>AES-256-GCM with a random per-file key, wrapped using PBKDF2-HMAC-SHA256 (600,000 iterations). Share exports decrypt locally in the recipient's browser.</p></div>
+            </article>
+            <article class="policy-item">
+              <span class="policy-check" aria-hidden="true">5</span>
+              <div><b>Audit &amp; control</b><p>Security-relevant actions are logged locally. Remove folders, delete vault items, clear history, or run database maintenance whenever you choose.</p></div>
+            </article>
+            <article class="policy-item">
+              <span class="policy-check" aria-hidden="true">6</span>
+              <div><b>Honest limits</b><p>The SQLite database itself is not whole-database encrypted — only vault items are. Indexed source files remain protected by your OS permissions.</p></div>
+            </article>
           </div>
-          <div>
-            <div class="label"><span>Permissions you allow</span><small id="permCount">3 of 6 enabled</small></div>
-            <div class="perms" id="permList">
-              <div class="perm on" data-key="file_indexing"><span class="ico">F</span><div class="perm-copy"><b>Local file indexing</b><small>Build an on-device search index.</small></div><button class="switch on" type="button" role="switch" aria-checked="true" aria-label="Local file indexing"></button></div>
-              <div class="perm on" data-key="content_extraction"><span class="ico">D</span><div class="perm-copy"><b>Document text extraction</b><small>Read text and OCR for search.</small></div><button class="switch on" type="button" role="switch" aria-checked="true" aria-label="Document text extraction"></button></div>
-              <div class="perm" data-key="media_analysis"><span class="ico">M</span><div class="perm-copy"><b>Image &amp; media analysis</b><small>Local thumbnails and metadata.</small></div><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Image and media analysis"></button></div>
-              <div class="perm on" data-key="vault_storage"><span class="ico">V</span><div class="perm-copy"><b>Encrypted vault storage</b><small>Store AES-256-GCM encrypted files.</small></div><button class="switch on" type="button" role="switch" aria-checked="true" aria-label="Encrypted vault storage"></button></div>
-              <div class="perm" data-key="crash_diagnostics"><span class="ico">A</span><div class="perm-copy"><b>Local diagnostics</b><small>On-device logs for troubleshooting.</small></div><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Local diagnostics"></button></div>
-              <div class="perm" data-key="usage_insights"><span class="ico">U</span><div class="perm-copy"><b>Local usage insights</b><small>Private on-device statistics.</small></div><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Local usage insights"></button></div>
-            </div>
-          </div>
-        </div>
-        <div class="card-foot">
-          <label class="agree" id="agreeLabel">
-            <input type="checkbox" id="agreeBox" />
-            <span class="box">✓</span>
-            <span>I have read and accept the <b>Privacy &amp; Data Protection Policy</b> and the permissions I selected.</span>
+          <label class="consent-box" for="consent">
+            <input type="checkbox" id="consent">
+            <span class="checkbox" aria-hidden="true">✓</span>
+            <span>I understand and accept the local privacy policy for this workspace (version 2026.1). No data leaves this computer.</span>
           </label>
-          <div class="row">
-            <span class="note">Encrypted on-device · no cloud dependency</span>
-            <button class="btn" type="button" id="enterBtn" disabled>Accept &amp; enter workspace</button>
+          <div class="consent-row">
+            <span class="note">Acceptance is recorded locally with a timestamp. A new acceptance is required when the policy version changes.</span>
+            <button type="button" class="btn" id="continueBtn" disabled>Continue to workspace</button>
           </div>
         </div>
       </div>
 
-      <div class="card" id="privacyDone" hidden>
+      <div class="card" id="successCard" hidden>
         <div class="success">
-          <div class="check">✓</div>
-          <h2>Workspace unlocked</h2>
-          <p>Your consent and permissions were saved to the local database. The vault demo is now available.</p>
-          <button class="btn" type="button" id="goVault">Open vault share demo</button>
+          <div class="big-check" aria-hidden="true">✓</div>
+          <span class="badge">Policy 2026.1 accepted locally</span>
+          <h2>Workspace ready</h2>
+          <p>In the real app, the shell opens with Search files, Gallery, Folders, Secure vault, Storage, Activity and Settings — plus a <span class="mono">Ctrl+K</span> command palette. Continue the tour to see indexing and live search.</p>
+          <div class="success-actions">
+            <button type="button" class="btn" data-goto="search">Explore search demo →</button>
+            <button type="button" class="btn ghost" id="replayPrivacy">Replay privacy gate</button>
+          </div>
+          <span class="note">Tour simulation only — no account or policy acceptance is stored by this HTML file.</span>
         </div>
       </div>
     </section>
 
-    <!-- Vault scene -->
-    <section class="scene" id="scene-vault" aria-label="Vault share demo">
-      <div class="vault-wrap">
-        <div class="vault" id="vaultCard">
-          <div id="vaultUnlock">
-            <div class="lock" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    <!-- ============ SEARCH ============ -->
+    <section class="scene" id="scene-search" role="tabpanel" aria-labelledby="tab-search">
+      <div class="card">
+        <div class="card-head">
+          <span class="badge">Simulated workspace · FTS5 search</span>
+          <h2 class="scene-title">Search &amp; index</h2>
+          <p class="scene-sub">Add folders you choose and IntelliFile extracts searchable text from filenames, paths, code, PDF literal strings and Office/OpenDocument XML parts. Try the live demo dataset below.</p>
+        </div>
+        <div class="card-body">
+          <div class="folder-bar">
+            <span class="folder-dot" aria-hidden="true"></span>
+            <span>Indexed folder</span>
+            <code>C:\Users\you\Documents</code>
+            <span style="flex:1"></span>
+            <span id="indexStatus" class="mono" style="font-size:9.5px">5 files · 18.4 MB · FTS5 ready</span>
+            <button type="button" class="btn ghost tiny" id="rescanBtn">Rescan demo</button>
+          </div>
+          <div class="scan-progress" aria-hidden="true"><span id="scanBar"></span></div>
+          <div class="search-toolbar">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" class="input" id="searchInput" placeholder="Search names, paths and extracted text…" aria-label="Search indexed files" maxlength="100" autocomplete="off">
             </div>
-            <h2>Enter Password to decrypt</h2>
-            <p class="sub">This file is encrypted. Enter the password you received from the sender to unlock and save it.</p>
-            <div class="file"><span class="fi">PDF</span><div><b>confidential-report.pdf</b><small>2.4 MB · encrypted with AES-256-GCM</small></div></div>
-            <form id="vaultForm" autocomplete="off">
-              <label for="pw" class="note">Password</label>
-              <div class="field"><input id="pw" type="password" placeholder="Enter password..." autocomplete="off" /></div>
-              <button class="btn" type="submit" id="unlockBtn">Unlock &amp; save file</button>
-              <div class="msg" id="vaultMsg"></div>
-              <div class="dots" id="attempts"><i class="live"></i><i class="live"></i><span id="attemptText">2 attempts remaining</span></div>
-            </form>
-            <p class="hint">Demo password: <code>local-first</code> · 2 attempts, then the tab locks</p>
+            <button type="button" class="btn ghost tiny" id="clearSearch">Clear</button>
           </div>
-          <div class="success" id="vaultDone" hidden>
-            <div class="check">✓</div>
-            <h2>File decrypted</h2>
-            <p>confidential-report.pdf was decrypted locally in the browser and downloaded. Nothing was uploaded.</p>
-            <button class="btn ghost" type="button" id="saveAgain">Download again</button>
-            <button class="btn" type="button" id="resetVault" style="width:100%;margin-top:8px">Reset demo</button>
+          <div class="cat-row" role="group" aria-label="Filter by category">
+            <button type="button" class="cat-btn active" data-cat="ALL">All</button>
+            <button type="button" class="cat-btn" data-cat="DOCUMENT">Documents</button>
+            <button type="button" class="cat-btn" data-cat="CODE">Code</button>
+            <button type="button" class="cat-btn" data-cat="IMAGE">Images</button>
           </div>
+          <div class="suggest">
+            <span>Try:</span>
+            <button type="button" data-q="recovery">recovery</button>
+            <button type="button" data-q="engine">engine</button>
+            <button type="button" data-q="poster">poster</button>
+            <button type="button" data-q="revenue">revenue</button>
+          </div>
+          <div class="result-head">
+            <span id="resultCount">Showing 5 of 5 files</span>
+            <span class="pill">FTS5 BM25 ranking · LIKE fallback</span>
+          </div>
+          <div class="results" id="results" aria-live="polite"></div>
         </div>
       </div>
     </section>
-  </div>
 
-  <p class="footer">Simulated demo · no real files, passwords, or network requests. The production app uses WebCrypto and a real encrypted container.</p>
+    <!-- ============ VAULT ============ -->
+    <section class="scene" id="scene-vault" role="tabpanel" aria-labelledby="tab-vault">
+      <div class="card">
+        <div class="card-head">
+          <span class="badge">Real WebCrypto demo · AES-256-GCM</span>
+          <h2 class="scene-title">Vault share</h2>
+          <p class="scene-sub">This demo runs the same container layout and WebCrypto flow as IntelliFile's standalone share HTML, entirely in your browser. PBKDF2 uses 600,000 iterations, so each action takes a moment.</p>
+        </div>
+        <div class="card-body">
+          <div class="vault-grid">
+            <section class="mini-card" aria-labelledby="senderTitle">
+              <div class="mini-head">
+                <span class="mini-tag">Sender</span>
+                <h3 id="senderTitle">Encrypt locally</h3>
+              </div>
+              <div>
+                <label class="field-label" for="vaultName">File name</label>
+                <input class="input" id="vaultName" value="passport-scan.pdf" maxlength="80" autocomplete="off">
+              </div>
+              <div>
+                <label class="field-label" for="vaultPass">Vault password</label>
+                <input class="input" id="vaultPass" type="password" value="demo-passphrase" minlength="8" maxlength="128" autocomplete="off">
+                <p class="field-hint">Demo secret: “intellifile-demo-secret-payload”. Use any password of 8+ characters.</p>
+              </div>
+              <button type="button" class="btn" id="encryptBtn">Encrypt locally</button>
+              <div class="msg" id="vaultMsg" role="status"></div>
+              <div id="vaultOut" hidden>
+                <div class="out-row">
+                  <span>Decryption key (shown once · Base64, 32 bytes)</span>
+                  <button type="button" class="btn ghost tiny" id="copyKeyBtn">Copy</button>
+                </div>
+                <code class="code-block" id="vaultKey"></code>
+                <div class="kv" style="margin-top:8px"><span>Container blob</span><b id="blobMeta"></b></div>
+                <div class="blob-preview" id="blobPreview" aria-label="Encrypted blob preview"></div>
+              </div>
+            </section>
 
-  <script>
-  (function () {
-    "use strict";
-    var tabButtons = document.querySelectorAll(".tabs button[data-tab]");
-    var scenes = { privacy: document.getElementById("scene-privacy"), vault: document.getElementById("scene-vault") };
-    var vaultTab = document.getElementById("vaultTab");
+            <section class="mini-card" aria-labelledby="recipientTitle">
+              <div class="mini-head">
+                <span class="mini-tag alt">Recipient</span>
+                <h3 id="recipientTitle">Standalone share file</h3>
+              </div>
+              <p class="mini-copy">The share HTML contains only ciphertext and the file name. Send the decryption key and password through separate channels — then enter them here to decrypt locally.</p>
+              <div>
+                <label class="field-label" for="shareKey">Decryption key</label>
+                <input class="input mono" id="shareKey" placeholder="Paste Base64 key" autocomplete="off" spellcheck="false" style="font-size:10.5px">
+              </div>
+              <div>
+                <label class="field-label" for="sharePass">Password</label>
+                <input class="input" id="sharePass" type="password" placeholder="Vault password" autocomplete="off">
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="decryptBtn" disabled>Decrypt locally</button>
+                <button type="button" class="btn ghost" id="autofillBtn" disabled>Autofill demo</button>
+                <button type="button" class="btn ghost" id="wrongKeyBtn" disabled title="Fill a random 32-byte wrong key">Test wrong key</button>
+              </div>
+              <div class="msg" id="shareMsg" role="status"></div>
+              <div class="share-result" id="shareResult" hidden>
+                <b>Decrypted locally ✓</b>
+                <pre class="plaintext" id="plaintextOut"></pre>
+                <p class="field-hint" style="margin-top:7px">In the real share HTML, the recipient's browser triggers a download of the original file. Nothing is uploaded.</p>
+              </div>
+            </section>
+          </div>
+          <div class="note divider-note">Container layout: 16-byte salt · 12-byte wrap nonce · 48-byte wrapped key · 12-byte data nonce · AES-GCM ciphertext + 16-byte tag</div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-    function show(name) {
-      Object.keys(scenes).forEach(function (key) {
-        scenes[key].classList.toggle("active", key === name);
+  <footer class="footer">
+    Single-file offline tour with zero external dependencies. The real app embeds this experience into <code>IntelliFile.exe</code> — pure Rust + WebAssembly, listening only on <code>127.0.0.1:8765</code>.
+  </footer>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- Tabs ---------- */
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const scenes = {
+    privacy: $('scene-privacy'),
+    search: $('scene-search'),
+    vault: $('scene-vault')
+  };
+  function showScene(name) {
+    if (!scenes[name]) return;
+    tabs.forEach((t) => {
+      const active = t.dataset.tab === name;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    Object.entries(scenes).forEach(([key, el]) => el.classList.toggle('active', key === name));
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => showScene(t.dataset.tab)));
+  document.querySelectorAll('[data-goto]').forEach((b) => {
+    b.addEventListener('click', () => showScene(b.dataset.goto));
+  });
+
+  /* ---------- Privacy gate ---------- */
+  const loaderSteps = [
+    "Checking local SQLite database…",
+    "Verifying schema and FTS5 index…",
+    "Preparing local privacy policy 2026.1…"
+  ];
+  let stepIdx = 0;
+  const stepTimer = setInterval(() => {
+    stepIdx = Math.min(stepIdx + 1, loaderSteps.length - 1);
+    const el = $('loaderStep');
+    if (el) el.textContent = loaderSteps[stepIdx];
+  }, 280);
+  setTimeout(() => {
+    clearInterval(stepTimer);
+    $('privacyLoader').hidden = true;
+    $('policyCard').hidden = false;
+  }, 950);
+
+  const consent = $('consent');
+  const continueBtn = $('continueBtn');
+  consent.addEventListener('change', () => { continueBtn.disabled = !consent.checked; });
+  continueBtn.addEventListener('click', () => {
+    $('policyCard').hidden = true;
+    $('successCard').hidden = false;
+  });
+  $('replayPrivacy').addEventListener('click', () => {
+    $('successCard').hidden = true;
+    $('policyCard').hidden = false;
+    consent.checked = false;
+    continueBtn.disabled = true;
+    consent.focus();
+  });
+
+  /* ---------- Search demo ---------- */
+  const demoFiles = [
+    {
+      name: 'quarterly-report.pdf', path: 'C:\\Users\\you\\Documents\\finance\\quarterly-report.pdf',
+      category: 'DOCUMENT', size: '2.4 MB', modified: '2026-03-18', badge: 'PDF',
+      content: 'Revenue grew 18% year over year. Renewal risk is concentrated in two enterprise accounts. Margin improved after vendor renegotiation.'
+    },
+    {
+      name: 'vault-notes.md', path: 'C:\\Users\\you\\Documents\\security\\vault-notes.md',
+      category: 'DOCUMENT', size: '4 KB', modified: '2026-04-02', badge: 'MD',
+      content: 'Recovery codes are stored offline. Emergency plan: rotate the vault password and revoke old sessions. Never share the decryption key with the password.'
+    },
+    {
+      name: 'engine.rs', path: 'C:\\Users\\you\\Documents\\code\\intellifile\\src\\engine.rs',
+      category: 'CODE', size: '21 KB', modified: '2026-04-10', badge: 'RS',
+      content: 'pub fn scan_folder(root: &Path) -> ScanResult { /* FTS5 search index, bounded text extraction, symlinks ignored */ }'
+    },
+    {
+      name: 'launch-poster.png', path: 'C:\\Users\\you\\Documents\\design\\launch-poster.png',
+      category: 'IMAGE', size: '1.8 MB', modified: '2026-03-29', badge: 'PNG',
+      content: ''
+    },
+    {
+      name: 'team-photo.jpg', path: 'C:\\Users\\you\\Documents\\photos\\team-photo.jpg',
+      category: 'IMAGE', size: '14.1 MB', modified: '2026-02-14', badge: 'JPG',
+      content: ''
+    }
+  ];
+  const searchState = { q: '', cat: 'ALL' };
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function markText(text, q) {
+    if (!q) return escapeHtml(text);
+    const i = text.toLowerCase().indexOf(q.toLowerCase());
+    if (i < 0) return escapeHtml(text);
+    return escapeHtml(text.slice(0, i)) + '<mark>' + escapeHtml(text.slice(i, i + q.length)) + '</mark>' + escapeHtml(text.slice(i + q.length));
+  }
+  function makeSnippet(content, q) {
+    if (!content) return q ? 'Image file — matched by filename or path (gallery preview in the real app).' : 'Image file — no text content extracted.';
+    if (!q) return content.length > 130 ? content.slice(0, 130) + '…' : content;
+    const i = content.toLowerCase().indexOf(q.toLowerCase());
+    if (i < 0) return content.length > 130 ? content.slice(0, 130) + '…' : content;
+    const start = Math.max(0, i - 45);
+    const end = Math.min(content.length, i + q.length + 85);
+    return (start > 0 ? '…' : '') + content.slice(start, end) + (end < content.length ? '…' : '');
+  }
+
+  function renderResults() {
+    const q = searchState.q.trim();
+    let filtered = demoFiles.filter((f) => {
+      if (searchState.cat !== 'ALL' && f.category !== searchState.cat) return false;
+      if (!q) return true;
+      return (f.name + ' ' + f.path + ' ' + f.content + ' ' + f.category).toLowerCase().includes(q.toLowerCase());
+    });
+    if (q) {
+      filtered = filtered.slice().sort((a, b) => {
+        const an = a.name.toLowerCase().includes(q.toLowerCase()) ? 0 : 1;
+        const bn = b.name.toLowerCase().includes(q.toLowerCase()) ? 0 : 1;
+        return an - bn;
       });
-      tabButtons.forEach(function (b) { b.classList.toggle("active", b.dataset.tab === name); });
-      if (name === "vault") startVault();
-      if (name === "privacy") startPrivacy();
     }
+    $('resultCount').textContent = 'Showing ' + filtered.length + ' of ' + demoFiles.length + ' files';
+    const results = $('results');
+    if (filtered.length === 0) {
+      results.innerHTML = '<div class="empty-results">No indexed files match “' + escapeHtml(q) + '” in this category. Try “recovery”, “engine”, “poster” or clear the filters.</div>';
+      return;
+    }
+    results.innerHTML = filtered.map((f) => {
+      const snippet = makeSnippet(f.content, q);
+      const thumbnail = f.category === 'IMAGE'
+        ? '<div class="result-thumb" aria-hidden="true" style="width:54px;height:38px;border-radius:8px;flex-shrink:0;border:1px solid rgba(255,255,255,.1);background:linear-gradient(135deg,' + (f.badge === 'PNG' ? '#3b2a52,#173b33' : '#25364d,#3c2b2a') + ')"></div>'
+        : '';
+      return '<article class="result">' +
+        '<span class="ftype ' + f.category.toLowerCase() + '">' + f.badge + '</span>' +
+        thumbnail +
+        '<div class="result-main">' +
+          '<div class="result-title"><b>' + markText(f.name, q) + '</b>' +
+            '<span class="pill">' + f.category + '</span>' +
+          '</div>' +
+          '<div class="result-path">' + markText(f.path, q) + '</div>' +
+          '<p class="result-snippet">' + markText(snippet, q) + '</p>' +
+          '<div class="result-meta"><span>' + f.size + '</span><span>·</span><span>Modified ' + f.modified + '</span></div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
 
-    tabButtons.forEach(function (button) {
-      button.addEventListener("click", function () {
-        var tab = button.dataset.tab;
-        if (tab === "reset") { resetAll(); show("privacy"); return; }
-        if (tab === "vault" && button.disabled) return;
-        show(tab);
-      });
+  $('searchInput').addEventListener('input', (e) => {
+    searchState.q = e.target.value;
+    renderResults();
+  });
+  $('clearSearch').addEventListener('click', () => {
+    $('searchInput').value = '';
+    searchState.q = '';
+    searchState.cat = 'ALL';
+    document.querySelectorAll('.cat-btn').forEach((b) => b.classList.toggle('active', b.dataset.cat === 'ALL'));
+    renderResults();
+  });
+  document.querySelectorAll('.cat-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      searchState.cat = btn.dataset.cat;
+      document.querySelectorAll('.cat-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      renderResults();
     });
-
-    /* Privacy gate */
-    var loader = document.getElementById("privacyLoader");
-    var card = document.getElementById("privacyCard");
-    var done = document.getElementById("privacyDone");
-    var steps = [
-      "Verifying your encrypted local database...",
-      "Hashing session tokens with SHA-256...",
-      "Checking isolated offline storage...",
-      "Confirming zero network telemetry...",
-      "Loading privacy commitments & permissions..."
-    ];
-    var stepIndex = 0, stepTimer = null, revealTimer = null;
-
-    function startPrivacy() {
-      loader.hidden = false; card.hidden = true; done.hidden = true;
-      stepIndex = 0;
-      document.getElementById("loaderStep").textContent = steps[0];
-      clearInterval(stepTimer); clearTimeout(revealTimer);
-      stepTimer = setInterval(function () {
-        stepIndex = (stepIndex + 1) % steps.length;
-        document.getElementById("loaderStep").textContent = steps[stepIndex];
-      }, 620);
-      revealTimer = setTimeout(function () {
-        clearInterval(stepTimer);
-        loader.hidden = true; card.hidden = false;
-      }, 2300);
-    }
-
-    var perms = document.querySelectorAll("#permList .perm");
-    function refreshPermCount() {
-      var on = document.querySelectorAll("#permList .perm.on").length;
-      document.getElementById("permCount").textContent = on + " of " + perms.length + " enabled";
-    }
-    perms.forEach(function (row) {
-      row.querySelector(".switch").addEventListener("click", function () {
-        var on = !row.classList.contains("on");
-        row.classList.toggle("on", on);
-        this.classList.toggle("on", on);
-        this.setAttribute("aria-checked", String(on));
-        refreshPermCount();
-      });
+  });
+  document.querySelectorAll('.suggest [data-q]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $('searchInput').value = btn.dataset.q;
+      searchState.q = btn.dataset.q;
+      renderResults();
     });
-    refreshPermCount();
+  });
 
-    var agreeLabel = document.getElementById("agreeLabel");
-    var agreeBox = document.getElementById("agreeBox");
-    var enterBtn = document.getElementById("enterBtn");
-    agreeBox.addEventListener("change", function () {
-      agreeLabel.classList.toggle("checked", agreeBox.checked);
-      enterBtn.disabled = !agreeBox.checked;
+  let scanning = false;
+  $('rescanBtn').addEventListener('click', () => {
+    if (scanning) return;
+    scanning = true;
+    const bar = $('scanBar');
+    bar.style.transition = 'none';
+    bar.style.width = '0%';
+    $('indexStatus').textContent = 'Scanning C:\\Users\\you\\Documents…';
+    $('rescanBtn').disabled = true;
+    requestAnimationFrame(() => {
+      bar.style.transition = 'width .75s ease';
+      bar.style.width = '72%';
     });
-    enterBtn.addEventListener("click", function () {
-      card.hidden = true; done.hidden = false;
-      vaultTab.disabled = false;
-    });
-    document.getElementById("goVault").addEventListener("click", function () { show("vault"); });
+    setTimeout(() => {
+      bar.style.width = '100%';
+      $('indexStatus').textContent = '5 files · 18.4 MB · FTS5 ready';
+      $('rescanBtn').disabled = false;
+      scanning = false;
+      setTimeout(() => { bar.style.width = '0%'; }, 650);
+    }, 850);
+  });
+  renderResults();
 
-    /* Vault demo */
-    var MAX = 2, left = MAX, blobUrl = null;
-    var vaultCard = document.getElementById("vaultCard");
-    var unlockView = document.getElementById("vaultUnlock");
-    var vaultDone = document.getElementById("vaultDone");
-    var vaultMsg = document.getElementById("vaultMsg");
-    var pw = document.getElementById("pw");
-    var unlockBtn = document.getElementById("unlockBtn");
-    var attemptText = document.getElementById("attemptText");
-    var attemptsWrap = document.getElementById("attempts");
-    var vaultForm = document.getElementById("vaultForm");
+  /* ---------- Vault demo (real WebCrypto) ---------- */
+  const subtle = (window.crypto && window.crypto.subtle) ? window.crypto.subtle : null;
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const demoPlaintext = "IntelliFile demo secret\nRecovery phrase: cedar-lantern-orbit-27\n";
 
-    function renderAttempts() {
-      attemptsWrap.innerHTML = "";
-      for (var i = 0; i < MAX; i++) {
-        var dot = document.createElement("i");
-        if (i < left) dot.className = "live";
-        attemptsWrap.appendChild(dot);
-      }
-      var span = document.createElement("span");
-      span.textContent = left + (left === 1 ? " attempt remaining" : " attempts remaining");
-      attemptsWrap.appendChild(span);
+  function bytesToB64(bytes) {
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function concatBytes(parts) {
+    const total = parts.reduce((sum, p) => sum + p.length, 0);
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const p of parts) { out.set(p, offset); offset += p.length; }
+    return out;
+  }
+  const vaultState = { blobB64: '', fileName: '', keyB64: '', password: '' };
+
+  if (!subtle) {
+    $('encryptBtn').disabled = true;
+    $('vaultMsg').textContent = 'WebCrypto is unavailable in this browser context. Serve this file from localhost or open it in a modern browser.';
+    $('vaultMsg').className = 'msg error';
+  } else {
+    async function deriveWrapKey(password, salt, usages) {
+      const base = await subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveKey']);
+      return subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' },
+        base,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        usages
+      );
     }
 
-    function saveFile() {
-      if (blobUrl) URL.revokeObjectURL(blobUrl);
-      var content = "FILE XTRACTOR interactive showcase\n\nThis is a simulated decrypted file.\nNo real data was encrypted or uploaded.\n";
-      blobUrl = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
-      var a = document.createElement("a");
-      a.href = blobUrl; a.download = "confidential-report.txt";
-      document.body.appendChild(a); a.click(); a.remove();
-    }
-
-    function lockOut() {
-      unlockView.innerHTML =
-        '<div class="locked"><div class="lock" aria-hidden="true">' +
-        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
-        '</div><h2>Access locked</h2><p class="sub">Too many incorrect password attempts. In the real app this tab closes or blanks itself for security.</p></div>';
-    }
-
-    vaultForm.addEventListener("submit", function (event) {
-      event.preventDefault();
-      if (left <= 0) return;
-      if (pw.value !== "local-first") {
-        left -= 1;
-        renderAttempts();
-        vaultCard.classList.remove("shake"); void vaultCard.offsetWidth; vaultCard.classList.add("shake");
-        if (left <= 0) {
-          vaultMsg.textContent = "Incorrect password. Closing this tab.";
-          vaultMsg.className = "msg error";
-          setTimeout(lockOut, 650);
-        } else {
-          vaultMsg.textContent = "Incorrect password. " + left + (left === 1 ? " attempt" : " attempts") + " remaining.";
-          vaultMsg.className = "msg error";
-          pw.value = ""; pw.focus();
-        }
+    $('encryptBtn').addEventListener('click', async () => {
+      const name = $('vaultName').value.trim();
+      const password = $('vaultPass').value;
+      if (!name) {
+        $('vaultMsg').textContent = 'Enter a file name first.';
+        $('vaultMsg').className = 'msg error';
         return;
       }
-      vaultMsg.textContent = ""; vaultMsg.className = "msg";
-      unlockView.hidden = true; vaultDone.hidden = false;
-      saveFile();
-    });
-
-    document.getElementById("saveAgain").addEventListener("click", saveFile);
-    document.getElementById("resetVault").addEventListener("click", startVault);
-
-    function startVault() {
-      left = MAX;
-      renderAttempts();
-      unlockView.hidden = false; vaultDone.hidden = true;
-      vaultMsg.textContent = ""; vaultMsg.className = "msg";
-      pw.value = "";
-      if (unlockView.querySelector(".locked")) {
-        location.reload();
+      if (name.includes('/') || name.includes('\\') || name.length > 255) {
+        $('vaultMsg').textContent = 'File name cannot contain path separators.';
+        $('vaultMsg').className = 'msg error';
         return;
       }
-      pw.focus();
-    }
+      if (password.length < 8 || password.length > 128) {
+        $('vaultMsg').textContent = 'Password must be 8–128 characters.';
+        $('vaultMsg').className = 'msg error';
+        return;
+      }
+      $('encryptBtn').disabled = true;
+      $('vaultMsg').textContent = 'Deriving wrapping key — PBKDF2 600,000 iterations…';
+      $('vaultMsg').className = 'msg';
+      try {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const wrapNonce = crypto.getRandomValues(new Uint8Array(12));
+        const dataNonce = crypto.getRandomValues(new Uint8Array(12));
+        const fileKeyBytes = crypto.getRandomValues(new Uint8Array(32));
+        const wrapKey = await deriveWrapKey(password, salt, ['encrypt']);
+        const wrapped = new Uint8Array(await subtle.encrypt(
+          { name: 'AES-GCM', iv: wrapNonce, additionalData: encoder.encode('intellifile-v1-wrap'), tagLength: 128 },
+          wrapKey,
+          fileKeyBytes
+        ));
+        const fileKey = await subtle.importKey('raw', fileKeyBytes, 'AES-GCM', false, ['encrypt']);
+        const plaintext = encoder.encode(demoPlaintext);
+        const cipher = new Uint8Array(await subtle.encrypt(
+          { name: 'AES-GCM', iv: dataNonce, additionalData: encoder.encode('intellifile-v1-data'), tagLength: 128 },
+          fileKey,
+          plaintext
+        ));
+        const blob = concatBytes([salt, wrapNonce, wrapped, dataNonce, cipher]);
 
-    function resetAll() {
-      vaultTab.disabled = true;
-      agreeBox.checked = false;
-      agreeLabel.classList.remove("checked");
-      enterBtn.disabled = true;
-      document.querySelectorAll("#permList .perm").forEach(function (row) {
-        var on = row.dataset.key === "file_indexing" || row.dataset.key === "content_extraction" || row.dataset.key === "vault_storage";
-        row.classList.toggle("on", on);
-        var sw = row.querySelector(".switch");
-        sw.classList.toggle("on", on);
-        sw.setAttribute("aria-checked", String(on));
-      });
-      refreshPermCount();
-      startPrivacy();
-    }
+        vaultState.blobB64 = bytesToB64(blob);
+        vaultState.fileName = name;
+        vaultState.keyB64 = bytesToB64(fileKeyBytes);
+        vaultState.password = password;
 
-    startPrivacy();
-  })();
-  </script>
+        $('vaultKey').textContent = vaultState.keyB64;
+        $('blobMeta').textContent = blob.length + ' bytes · ciphertext ' + cipher.length + ' B';
+        $('blobPreview').textContent = vaultState.blobB64.slice(0, 190) + (vaultState.blobB64.length > 190 ? '…' : '');
+        $('vaultOut').hidden = false;
+        $('vaultMsg').textContent = 'Encrypted locally. Key shown once — copy it before continuing.';
+        $('vaultMsg').className = 'msg ok';
+
+        $('shareKey').value = '';
+        $('sharePass').value = '';
+        $('shareResult').hidden = true;
+        $('shareMsg').textContent = 'Ciphertext ready. Enter the decryption key and password (use Autofill demo to test).';
+        $('shareMsg').className = 'msg';
+        $('decryptBtn').disabled = false;
+        $('autofillBtn').disabled = false;
+        $('wrongKeyBtn').disabled = false;
+      } catch (err) {
+        $('vaultMsg').textContent = 'Encryption failed in this browser. Check WebCrypto support and try again.';
+        $('vaultMsg').className = 'msg error';
+      } finally {
+        $('encryptBtn').disabled = false;
+      }
+    });
+
+    $('copyKeyBtn').addEventListener('click', async () => {
+      if (!vaultState.keyB64) return;
+      const btn = $('copyKeyBtn');
+      try {
+        await navigator.clipboard.writeText(vaultState.keyB64);
+        btn.textContent = 'Copied';
+      } catch (e) {
+        const range = document.createRange();
+        range.selectNodeContents($('vaultKey'));
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        btn.textContent = 'Selected';
+      }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+    });
+
+    $('autofillBtn').addEventListener('click', () => {
+      if (!vaultState.keyB64) return;
+      $('shareKey').value = vaultState.keyB64;
+      $('sharePass').value = vaultState.password;
+      $('shareMsg').textContent = 'Demo credentials filled. Click “Decrypt locally”.';
+      $('shareMsg').className = 'msg';
+      $('shareResult').hidden = true;
+    });
+
+    $('wrongKeyBtn').addEventListener('click', () => {
+      if (!vaultState.keyB64) return;
+      $('shareKey').value = bytesToB64(crypto.getRandomValues(new Uint8Array(32)));
+      $('sharePass').value = vaultState.password;
+      $('shareMsg').textContent = 'Random wrong key filled (password correct). Click “Decrypt locally” to see authentication fail.';
+      $('shareMsg').className = 'msg';
+      $('shareResult').hidden = true;
+    });
+
+    $('decryptBtn').addEventListener('click', async () => {
+      if (!vaultState.blobB64) return;
+      const keyText = $('shareKey').value.trim();
+      const password = $('sharePass').value;
+      if (!keyText) {
+        $('shareMsg').textContent = 'Paste the Base64 decryption key first.';
+        $('shareMsg').className = 'msg error';
+        return;
+      }
+      let keyBytes;
+      try {
+        keyBytes = b64ToBytes(keyText);
+      } catch (e) {
+        $('shareMsg').textContent = 'That decryption key is not valid Base64.';
+        $('shareMsg').className = 'msg error';
+        return;
+      }
+      if (keyBytes.length !== 32) {
+        $('shareMsg').textContent = 'The decryption key must decode to 32 bytes.';
+        $('shareMsg').className = 'msg error';
+        return;
+      }
+      $('decryptBtn').disabled = true;
+      $('shareResult').hidden = true;
+      $('shareMsg').textContent = 'Deriving wrapping key — PBKDF2 600,000 iterations…';
+      $('shareMsg').className = 'msg';
+      try {
+        const blob = b64ToBytes(vaultState.blobB64);
+        if (blob.length < 104) throw new Error('damaged');
+        const salt = blob.slice(0, 16);
+        const wrapNonce = blob.slice(16, 28);
+        const wrapped = blob.slice(28, 76);
+        const dataNonce = blob.slice(76, 88);
+        const cipher = blob.slice(88);
+
+        const wrapKey = await deriveWrapKey(password, salt, ['decrypt']);
+        await subtle.decrypt(
+          { name: 'AES-GCM', iv: wrapNonce, additionalData: encoder.encode('intellifile-v1-wrap'), tagLength: 128 },
+          wrapKey,
+          wrapped
+        );
+        const fileKey = await subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['decrypt']);
+        const plainBuf = await subtle.decrypt(
+          { name: 'AES-GCM', iv: dataNonce, additionalData: encoder.encode('intellifile-v1-data'), tagLength: 128 },
+          fileKey,
+          cipher
+        );
+        const plainText = decoder.decode(plainBuf);
+        $('plaintextOut').textContent = plainText;
+        $('shareResult').hidden = false;
+        $('shareMsg').textContent = 'Decrypted “' + vaultState.fileName + '” locally (' + plainBuf.byteLength + ' bytes).';
+        $('shareMsg').className = 'msg ok';
+      } catch (err) {
+        $('shareMsg').textContent = 'Unable to decrypt — wrong password/key or damaged share file.';
+        $('shareMsg').className = 'msg error';
+      } finally {
+        $('decryptBtn').disabled = false;
+      }
+    });
+  }
+})();
+</script>
 </body>
 </html>
