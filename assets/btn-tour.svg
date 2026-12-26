@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="60" viewBox="0 0 260 60" role="img" aria-labelledby="title desc">
+  <title id="title">Open the live interactive tour</title>
+  <desc id="desc">Animated dark outline button with a pulsing play icon, inviting you to open the offline HTML tour.</desc>
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111c16"/>
+      <stop offset="1" stop-color="#0a110d"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="2" y="5" width="256" height="54" rx="27" fill="#000000" fill-opacity="0.28"/>
+  <rect x="2" y="2" width="256" height="54" rx="27" fill="url(#bg2)" stroke="#5ee58b" stroke-opacity="0.45" stroke-width="1.4">
+    <animate attributeName="stroke-opacity" values="0.35;0.8;0.35" dur="2.8s" repeatCount="indefinite"/>
+  </rect>
+
+  <circle cx="38" cy="30" r="17" fill="#5ee58b" fill-opacity="0.1" stroke="#5ee58b" stroke-opacity="0.35"/>
+  <path d="M34 22l14 8-14 8z" fill="#8df596" stroke="#8df596" stroke-width="1.6" stroke-linejoin="round">
+    <animate attributeName="opacity" values="1;0.45;1" dur="1.8s" repeatCount="indefinite"/>
+  </path>
+  <circle cx="38" cy="30" r="17" fill="none" stroke="#5ee58b" stroke-opacity="0.4">
+    <animate attributeName="r" values="17;23;17" dur="2.6s" repeatCount="indefinite"/>
+    <animate attributeName="stroke-opacity" values="0.4;0;0.4" dur="2.6s" repeatCount="indefinite"/>
+  </circle>
+
+  <g font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+    <text x="65" y="26" fill="#f0f6f2" font-size="14" font-weight="600" letter-spacing="0.1">Open live animated tour</text>
+    <text x="65" y="42" fill="#8df596" fill-opacity="0.82" font-size="9.5" font-weight="600" font-family="Consolas, Cascadia Code, monospace">interactive HTML · 100% offline</text>
+  </g>
+</svg>

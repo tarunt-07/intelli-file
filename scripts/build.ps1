@@ -37,6 +37,10 @@ New-Item -ItemType Directory -Force -Path $staging | Out-Null
 Copy-Item -LiteralPath $exe -Destination (Join-Path $staging "IntelliFile.exe") -Force
 Copy-Item -LiteralPath (Join-Path $root "docs\QUICKSTART.txt") -Destination (Join-Path $staging "QUICKSTART.txt") -Force
 Copy-Item -LiteralPath (Join-Path $root "README.md") -Destination (Join-Path $staging "README.md") -Force
+$assets = Join-Path $root "assets"
+if (Test-Path -LiteralPath $assets) {
+    Copy-Item -LiteralPath $assets -Destination (Join-Path $staging "assets") -Recurse -Force
+}
 if (Test-Path -LiteralPath (Join-Path $root "LICENSE")) {
     Copy-Item -LiteralPath (Join-Path $root "LICENSE") -Destination (Join-Path $staging "LICENSE") -Force
 }

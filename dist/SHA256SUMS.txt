@@ -1,1 +1,1 @@
-435468e7b69fc7b8463248e8d0f292e8b413a753bf2ef1ec7227a32b5d9a8ddb  IntelliFile-windows-x64.zip
+ea35f456f933a6136f630078b3299ba79b9b9ee3c550d661467cc4fc3c05eb32  IntelliFile-windows-x64.zip

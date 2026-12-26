@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">IntelliFile live workspace terminal</title>
+  <desc id="desc">An animated terminal showing IntelliFile starting on localhost, scanning bounded files, searching with FTS5 BM25, and a secure vault card with scrambling encryption keys plus a privacy checklist.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c1310"/>
+      <stop offset="1" stop-color="#070b09"/>
+    </linearGradient>
+    <linearGradient id="prog" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#16b45e"/>
+      <stop offset="0.65" stop-color="#5ee58b"/>
+      <stop offset="1" stop-color="#c9ffd9"/>
+    </linearGradient>
+    <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5ee58b" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#5ee58b" stop-opacity="0.055"/>
+      <stop offset="1" stop-color="#5ee58b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111b16"/>
+      <stop offset="1" stop-color="#0b110e"/>
+    </linearGradient>
+    <clipPath id="window">
+      <rect x="14" y="14" width="1172" height="492" rx="22"/>
+    </clipPath>
+    <clipPath id="barClip">
+      <rect x="34" y="258" width="666" height="10" rx="5"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1200" height="520" fill="none"/>
+  <rect x="14" y="14" width="1172" height="492" rx="22" fill="url(#bg)" stroke="#243229" stroke-width="1.5"/>
+
+  <g clip-path="url(#window)">
+    <rect x="14" y="14" width="1172" height="38" fill="#0f1713"/>
+    <line x1="14" y1="52" x2="1186" y2="52" stroke="#ffffff" stroke-opacity="0.07"/>
+    <circle cx="40" cy="33" r="5" fill="#ff5f57" fill-opacity="0.86"/>
+    <circle cx="58" cy="33" r="5" fill="#febc2e" fill-opacity="0.86"/>
+    <circle cx="76" cy="33" r="5" fill="#28c840" fill-opacity="0.86"/>
+    <text x="98" y="37.5" fill="#9fb3a8" font-size="12" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">IntelliFile.exe — offline workspace</text>
+
+    <g>
+      <rect x="902" y="21" width="260" height="24" rx="12" fill="#07100b" stroke="#5ee58b" stroke-opacity="0.22"/>
+      <circle cx="917" cy="33" r="3.5" fill="#5ee58b">
+        <animate attributeName="opacity" values="1;0.35;1" dur="1.9s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="917" cy="33" r="3.5" fill="none" stroke="#5ee58b" stroke-opacity="0.6">
+        <animate attributeName="r" values="3.5;9;3.5" dur="1.9s" repeatCount="indefinite"/>
+        <animate attributeName="stroke-opacity" values="0.6;0;0.6" dur="1.9s" repeatCount="indefinite"/>
+      </circle>
+      <text x="929" y="37" fill="#a9dbb8" font-size="10.5" font-family="Consolas, Cascadia Code, monospace" letter-spacing="0.4">127.0.0.1:8765 · LOCAL ONLY</text>
+    </g>
+
+    <!-- Left: terminal + scanner + search results -->
+    <g font-family="Consolas, Cascadia Code, monospace">
+      <text x="34" y="86" font-size="14" fill="#8df596">PS C:\Users\you&gt;</text>
+      <text x="150" y="86" font-size="14" fill="#f5f7f6">.\IntelliFile.exe</text>
+      <rect x="286" y="72" width="8" height="17" rx="1.5" fill="#5ee58b">
+        <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.46;0.5;0.96;1" dur="1.2s" repeatCount="indefinite"/>
+      </rect>
+
+      <g font-size="13">
+        <text x="34" y="118" fill="#5ee58b">[ok]</text>
+        <text x="74" y="118" fill="#dfe9e2">server listening · http://127.0.0.1:8765</text>
+        <text x="34" y="146" fill="#5ee58b">[ok]</text>
+        <text x="74" y="146" fill="#dfe9e2">database WAL + FTS5 ready · schema migrated</text>
+        <text x="34" y="174" fill="#5ee58b">[ok]</text>
+        <text x="74" y="174" fill="#dfe9e2">privacy policy 2026.1 accepted · Argon2id · hash-only sessions</text>
+        <text x="34" y="202" fill="#5ee58b">[ok]</text>
+        <text x="74" y="202" fill="#dfe9e2">same-origin guard armed · sandboxed previews</text>
+      </g>
+
+      <line x1="34" y1="222" x2="700" y2="222" stroke="#ffffff" stroke-opacity="0.07"/>
+
+      <text x="34" y="246" font-size="13" fill="#8fd0ff">[scan]</text>
+      <text x="82" y="246" font-size="13" fill="#dfe9e2">indexing C:\Users\you\Documents</text>
+      <text x="700" y="246" font-size="10.5" fill="#698074" text-anchor="end">bounded reads · max 25,000 files</text>
+
+      <g clip-path="url(#barClip)">
+        <rect x="34" y="258" width="666" height="10" rx="5" fill="#ffffff" fill-opacity="0.065"/>
+        <rect x="34" y="258" width="0" height="10" rx="5" fill="url(#prog)">
+          <animate attributeName="width" values="0;610;666;666" keyTimes="0;0.78;0.95;1" dur="4s" repeatCount="indefinite" calcMode="spline" keySplines="0.3 0.4 0.2 1;0.2 0.4 0.2 1;0 0 1 1"/>
+          <animate attributeName="opacity" values="1;1;1;0;1" keyTimes="0;0.95;0.97;0.985;1" dur="4s" repeatCount="indefinite"/>
+        </rect>
+        <circle cx="34" cy="263" r="4" fill="#dbffe6" opacity="0.9">
+          <animate attributeName="cx" values="34;700;34" dur="4s" repeatCount="indefinite" calcMode="spline" keySplines="0.3 0.5 0.3 1;0.4 0 0.6 1"/>
+        </circle>
+      </g>
+
+      <g font-size="11.5">
+        <text x="34" y="286" fill="#9bb2a5" opacity="1">0 files · scanning directories…<animate attributeName="opacity" values="1;1;0;0;0;0" keyTimes="0;0.3;0.33;0.66;0.96;1" dur="4s" repeatCount="indefinite"/></text>
+        <text x="34" y="286" fill="#9bb2a5" opacity="0">3 files · extracting text safely…<animate attributeName="opacity" values="0;0;0;1;1;0;0;0" keyTimes="0;0.3;0.33;0.36;0.63;0.66;0.96;1" dur="4s" repeatCount="indefinite"/></text>
+        <text x="34" y="286" fill="#c9ffd9" opacity="0">5 files · FTS5 index updated<animate attributeName="opacity" values="0;0;0;0;1;1;0;0" keyTimes="0;0.33;0.66;0.69;0.72;0.93;0.96;1" dur="4s" repeatCount="indefinite"/></text>
+      </g>
+      <text x="700" y="286" font-size="10.5" fill="#698074" text-anchor="end">text ≤ 2 MB · office parts ≤ 10 MB</text>
+
+      <!-- Search bar -->
+      <rect x="34" y="300" width="666" height="38" rx="10" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.09"/>
+      <circle cx="56" cy="317" r="6" fill="none" stroke="#8df596" stroke-width="1.8"/>
+      <line x1="61" y1="322" x2="66" y2="327" stroke="#8df596" stroke-width="1.8" stroke-linecap="round"/>
+      <text x="78" y="323.5" font-size="14" fill="#f5f7f6">search: <tspan fill="#8df596">vault</tspan></text>
+      <rect x="612" y="308" width="76" height="22" rx="11" fill="#5ee58b" fill-opacity="0.1" stroke="#5ee58b" stroke-opacity="0.26"/>
+      <text x="650" y="322.5" font-size="9.5" fill="#8df596" text-anchor="middle" letter-spacing="0.5">FTS5 BM25</text>
+
+      <!-- Result rows -->
+      <g>
+        <rect x="34" y="350" width="666" height="48" rx="11" fill="#ffffff" fill-opacity="0.05" stroke="#5ee58b" stroke-opacity="0.4">
+          <animate attributeName="stroke-opacity" values="0.4;0.85;0.4" dur="2.8s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="34" y="350" width="4" height="48" rx="2" fill="#5ee58b"/>
+        <text x="50" y="370" font-size="13" font-weight="700" fill="#eef7f1">vault-notes.md</text>
+        <rect x="618" y="357" width="68" height="18" rx="9" fill="#5ee58b" fill-opacity="0.12"/>
+        <text x="652" y="370" font-size="8.5" fill="#8df596" text-anchor="middle" letter-spacing="0.8">DOCUMENT</text>
+        <text x="50" y="389" font-size="11" fill="#96a99e">…your <tspan fill="#8df596" font-weight="700">vault</tspan> password and recovery codes live here…</text>
+      </g>
+      <g opacity="0.9">
+        <rect x="34" y="406" width="666" height="48" rx="11" fill="#ffffff" fill-opacity="0.03" stroke="#ffffff" stroke-opacity="0.07"/>
+        <rect x="34" y="406" width="4" height="48" rx="2" fill="#16b45e" fill-opacity="0.7"/>
+        <text x="50" y="426" font-size="13" font-weight="700" fill="#dfe9e2">vault-ui.rs</text>
+        <rect x="648" y="413" width="38" height="18" rx="9" fill="#93c5fd" fill-opacity="0.1"/>
+        <text x="667" y="426" font-size="8.5" fill="#93c5fd" text-anchor="middle" letter-spacing="0.8">CODE</text>
+        <text x="50" y="445" font-size="11" fill="#96a99e">export const <tspan fill="#8df596" font-weight="700">VAULT</tspan>_ITERATIONS: u32 = 600_000;</text>
+      </g>
+    </g>
+
+    <!-- Right: vault card -->
+    <g font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+      <rect x="724" y="74" width="442" height="176" rx="16" fill="url(#card)" stroke="#ffffff" stroke-opacity="0.09"/>
+      <circle cx="746" cy="96" r="3.2" fill="#5ee58b"/>
+      <text x="758" y="100" font-size="10.5" font-weight="700" fill="#8df596" letter-spacing="1.3">SECURE VAULT</text>
+      <rect x="1083" y="84" width="62" height="22" rx="11" fill="#5ee58b" fill-opacity="0.1" stroke="#5ee58b" stroke-opacity="0.25"/>
+      <text x="1114" y="98.5" font-size="9" font-weight="700" fill="#c9ffd9" text-anchor="middle" letter-spacing="0.5">AES-GCM</text>
+
+      <text x="746" y="126" font-size="16" font-weight="650" fill="#f5f7f6">AES-256-GCM vault</text>
+      <text x="746" y="145" font-size="10.5" fill="#8fa497">per-file random key · wrapped by password key</text>
+
+      <circle cx="780" cy="192" r="27" fill="none" stroke="#5ee58b" stroke-opacity="0.32" stroke-width="1.4" stroke-dasharray="2 6">
+        <animateTransform attributeName="transform" type="rotate" from="0 780 192" to="360 780 192" dur="14s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="780" cy="192" r="27" fill="#5ee58b" fill-opacity="0.06"/>
+      <path d="M768 182v-7a12 12 0 0 1 24 0v7" fill="none" stroke="#8df596" stroke-width="3" stroke-linecap="round">
+        <animate attributeName="stroke-opacity" values="0.95;0.55;0.95" dur="2.6s" repeatCount="indefinite"/>
+      </path>
+      <rect x="763" y="182" width="34" height="27" rx="7" fill="#5ee58b" fill-opacity="0.16" stroke="#8df596" stroke-width="1.8"/>
+      <circle cx="780" cy="194" r="3" fill="#c9ffd9"/>
+      <path d="M780 196v5" stroke="#c9ffd9" stroke-width="2.2" stroke-linecap="round"/>
+
+      <g font-family="Consolas, Cascadia Code, monospace" font-size="13" fill="#8df596">
+        <text x="818" y="193" opacity="1">9f2c a7e1 4b0d 8c36<animate attributeName="opacity" values="1;1;0;0;0;0;0" keyTimes="0;0.22;0.25;0.5;0.72;0.75;1" dur="4s" repeatCount="indefinite"/></text>
+        <text x="818" y="193" opacity="0">d47c 19ee 8a02 6b5f<animate attributeName="opacity" values="0;0;1;1;0;0;0" keyTimes="0;0.22;0.25;0.47;0.5;0.75;1" dur="4s" repeatCount="indefinite"/></text>
+        <text x="818" y="193" opacity="0">3e91 b62a 55cf a0d8<animate attributeName="opacity" values="0;0;0;0;1;1;0" keyTimes="0;0.25;0.47;0.5;0.53;0.72;0.75" dur="4s" repeatCount="indefinite"/></text>
+        <text x="818" y="193" opacity="0">6b0d c3f7 24a1 9e82<animate attributeName="opacity" values="0;0;0;0;0;1;1" keyTimes="0;0.25;0.5;0.72;0.75;0.78;1" dur="4s" repeatCount="indefinite"/></text>
+      </g>
+      <text x="818" y="212" font-size="9.5" fill="#6c8376" font-family="Consolas, Cascadia Code, monospace">one-time key · never stored</text>
+      <text x="746" y="232" font-size="10" fill="#8fa497">PBKDF2-HMAC-SHA256 · 600,000 iterations · standalone HTML share</text>
+    </g>
+
+    <!-- Right: privacy gate card -->
+    <g font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+      <rect x="724" y="264" width="442" height="190" rx="16" fill="url(#card)" stroke="#ffffff" stroke-opacity="0.09"/>
+      <circle cx="746" cy="286" r="3.2" fill="#93c5fd"/>
+      <text x="758" y="290" font-size="10.5" font-weight="700" fill="#93c5fd" letter-spacing="1.3">PRIVACY GATE</text>
+      <rect x="1083" y="274" width="62" height="22" rx="11" fill="#93c5fd" fill-opacity="0.1" stroke="#93c5fd" stroke-opacity="0.24"/>
+      <text x="1114" y="288.5" font-size="9" font-weight="700" fill="#bfe3ff" text-anchor="middle" letter-spacing="0.4">2026.1</text>
+
+      <g font-size="11" fill="#cfdcd3">
+        <circle cx="750" cy="316" r="8" fill="#5ee58b" fill-opacity="0.14" stroke="#5ee58b" stroke-opacity="0.5"/>
+        <path d="M746 316l3 3 5-6" fill="none" stroke="#8df596" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1;0;0;1" keyTimes="0;0.04;0.22;0.26" dur="4.5s" begin="0s" repeatCount="indefinite"/>
+        </path>
+        <text x="768" y="320">Offline by design — no outbound sockets</text>
+
+        <circle cx="750" cy="344" r="8" fill="#5ee58b" fill-opacity="0.14" stroke="#5ee58b" stroke-opacity="0.5"/>
+        <path d="M746 344l3 3 5-6" fill="none" stroke="#8df596" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1;0;0;1" keyTimes="0;0.04;0.22;0.26" dur="4.5s" begin="0.35s" repeatCount="indefinite"/>
+        </path>
+        <text x="768" y="348">Zero telemetry · no CDN fonts or scripts</text>
+
+        <circle cx="750" cy="372" r="8" fill="#5ee58b" fill-opacity="0.14" stroke="#5ee58b" stroke-opacity="0.5"/>
+        <path d="M746 372l3 3 5-6" fill="none" stroke="#8df596" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="1;0;0;1" keyTimes="0;0.04;0.22;0.26" dur="4.5s" begin="0.7s" repeatCount="indefinite"/>
+        </path>
+        <text x="768" y="376">Local SQLite only · search + vault on device</text>
+      </g>
+
+      <g font-family="Consolas, Cascadia Code, monospace" font-size="8.8">
+        <rect x="746" y="402" width="118" height="22" rx="11" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.09"/>
+        <text x="805" y="416.5" fill="#9bb2a5" text-anchor="middle">SameSite=Strict cookie</text>
+        <rect x="872" y="402" width="66" height="22" rx="11" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.09"/>
+        <text x="905" y="416.5" fill="#9bb2a5" text-anchor="middle">Host guard</text>
+        <rect x="946" y="402" width="78" height="22" rx="11" fill="#ffffff" fill-opacity="0.035" stroke="#ffffff" stroke-opacity="0.09"/>
+        <text x="985" y="416.5" fill="#9bb2a5" text-anchor="middle">Origin guard</text>
+      </g>
+    </g>
+
+    <!-- Moving scanline -->
+    <rect x="14" y="40" width="1172" height="70" fill="url(#scan)">
+      <animate attributeName="y" values="24;500;24" dur="8s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- Status footer -->
+    <rect x="14" y="470" width="1172" height="36" fill="#07100b"/>
+    <line x1="14" y1="470" x2="1186" y2="470" stroke="#ffffff" stroke-opacity="0.07"/>
+    <circle cx="36" cy="488" r="3.2" fill="#5ee58b">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <g font-family="Consolas, Cascadia Code, monospace" font-size="10.5">
+      <text x="48" y="491.5" fill="#b7c7be">OFFLINE BY DESIGN · Rust + Yew/WASM · WAL + FTS5 · 0 external requests</text>
+      <text x="1166" y="491.5" fill="#8df596" fill-opacity="0.8" text-anchor="end">no telemetry · no accounts · no CDN</text>
+    </g>
+  </g>
+</svg>

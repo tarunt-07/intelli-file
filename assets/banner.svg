@@ -1,73 +1,185 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
-  <title id="title">IntelliFile — Private offline file intelligence, Rust engine</title>
-  <desc id="desc">Dark banner with a green shield and keyhole, the IntelliFile wordmark, and capability pills.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">IntelliFile — private offline file intelligence, pure Rust engine</title>
+  <desc id="desc">Animated dark banner: a scanning shield with orbiting data dots, the IntelliFile wordmark, capability pills, and a live loopback badge.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0a0f0d"/>
-      <stop offset="0.55" stop-color="#060809"/>
-      <stop offset="1" stop-color="#0a0c0d"/>
+      <stop offset="0" stop-color="#0a120e"/>
+      <stop offset="0.52" stop-color="#050807"/>
+      <stop offset="1" stop-color="#080d0b"/>
     </linearGradient>
-    <radialGradient id="glowA" cx="0.78" cy="0.15" r="0.55">
-      <stop offset="0" stop-color="#16b45e" stop-opacity="0.22"/>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#16b45e" stop-opacity="0.28"/>
+      <stop offset="0.55" stop-color="#16b45e" stop-opacity="0.08"/>
       <stop offset="1" stop-color="#16b45e" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glowB" cx="0.12" cy="0.9" r="0.5">
-      <stop offset="0" stop-color="#16b45e" stop-opacity="0.12"/>
-      <stop offset="1" stop-color="#16b45e" stop-opacity="0"/>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#173327"/>
-      <stop offset="1" stop-color="#0a120f"/>
+      <stop offset="0" stop-color="#1a3b2b"/>
+      <stop offset="1" stop-color="#09120d"/>
+    </linearGradient>
+    <linearGradient id="shieldFill" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#5ee58b" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#16b45e" stop-opacity="0.04"/>
     </linearGradient>
     <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#16b45e" stop-opacity="0"/>
-      <stop offset="0.5" stop-color="#16b45e" stop-opacity="0.7"/>
-      <stop offset="1" stop-color="#16b45e" stop-opacity="0"/>
+      <stop offset="0" stop-color="#5ee58b" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#5ee58b" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#5ee58b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.03" stroke-width="1"/>
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.028" stroke-width="1"/>
     </pattern>
-    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="16"/>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="20"/>
     </filter>
+    <clipPath id="plateClip">
+      <rect x="45" y="45" width="150" height="150" rx="42"/>
+    </clipPath>
+    <clipPath id="plateOverflow">
+      <rect width="1200" height="360" rx="26"/>
+    </clipPath>
+    <path id="wavePath" d="M60 326 C 170 306, 270 344, 390 326 S 610 306, 730 326 S 950 344, 1140 326"/>
   </defs>
 
-  <rect width="1200" height="320" fill="url(#bg)"/>
-  <rect width="1200" height="320" fill="url(#grid)"/>
-  <rect width="1200" height="320" fill="url(#glowA)"/>
-  <rect width="1200" height="320" fill="url(#glowB)"/>
-  <rect x="0" y="0" width="1200" height="1" fill="url(#line)" opacity="0.55"/>
+  <rect width="1200" height="360" rx="26" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="26" fill="url(#grid)"/>
+  <rect width="1200" height="360" rx="26" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
 
-  <g transform="translate(92 82)">
-    <circle cx="78" cy="78" r="86" fill="#16b45e" opacity="0.14" filter="url(#soft)"/>
-    <rect x="4" y="4" width="148" height="148" rx="40" fill="url(#plate)" stroke="#16b45e" stroke-opacity="0.4"/>
-    <path d="M78 32l36 15v31c0 25-16 42-36 50-20-8-36-25-36-50V47z"
-          fill="none" stroke="#8df596" stroke-opacity="0.95" stroke-width="3" stroke-linejoin="round"/>
-    <circle cx="78" cy="72" r="10" fill="none" stroke="#f4f4f5" stroke-opacity="0.95" stroke-width="3"/>
-    <path d="M78 82v23" stroke="#f4f4f5" stroke-opacity="0.95" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="900" cy="40" rx="420" ry="210" fill="url(#glowA)">
+    <animate attributeName="opacity" values="0.55;1;0.55" dur="7s" repeatCount="indefinite"/>
+  </ellipse>
+  <ellipse cx="120" cy="340" rx="340" ry="160" fill="url(#glowB)">
+    <animate attributeName="opacity" values="0.5;1;0.5" dur="9s" repeatCount="indefinite"/>
+  </ellipse>
+
+  <g clip-path="url(#plateOverflow)" opacity="0.5">
+    <rect x="-200" y="0" width="200" height="360" fill="url(#sweep)">
+      <animate attributeName="x" values="-220;1220" dur="6.5s" repeatCount="indefinite"/>
+    </rect>
   </g>
 
-  <g font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
-    <text x="270" y="130" fill="#f7f7f8" font-size="64" font-weight="600" letter-spacing="1">IntelliFile</text>
-    <text x="272" y="171" fill="#ffffff" fill-opacity="0.56" font-size="19" font-weight="400" letter-spacing="0.8">Private offline file intelligence — pure Rust engine + reactive WASM UI</text>
+  <!-- Shield emblem -->
+  <g transform="translate(80 76)">
+    <circle cx="120" cy="120" r="112" fill="none" stroke="#5ee58b" stroke-opacity="0.12" stroke-width="1.4" stroke-dasharray="3 11"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0 120 120" to="360 120 120" dur="34s" repeatCount="indefinite"/>
+      <circle cx="120" cy="8" r="3.5" fill="#5ee58b" fill-opacity="0.7"/>
+      <circle cx="232" cy="120" r="2.5" fill="#93c5fd" fill-opacity="0.55"/>
+      <circle cx="120" cy="232" r="2.5" fill="#5ee58b" fill-opacity="0.4"/>
+    </g>
+    <circle cx="120" cy="120" r="92" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="360 120 120" to="0 120 120" dur="22s" repeatCount="indefinite"/>
+      <circle cx="120" cy="28" r="4" fill="#8df596"/>
+      <circle cx="212" cy="120" r="3" fill="#5ee58b" fill-opacity="0.55"/>
+    </g>
+    <circle cx="120" cy="120" r="88" fill="#16b45e" opacity="0.16" filter="url(#soft)">
+      <animate attributeName="opacity" values="0.12;0.26;0.12" dur="4.5s" repeatCount="indefinite"/>
+    </circle>
+    <rect x="45" y="45" width="150" height="150" rx="42" fill="url(#plate)" stroke="#5ee58b" stroke-opacity="0.34"/>
+    <g clip-path="url(#plateClip)">
+      <rect x="45" y="86" width="150" height="3" fill="#8df596" opacity="0.5">
+        <animate attributeName="y" values="52;186;52" dur="4.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1" keyTimes="0;0.5;1"/>
+      </rect>
+    </g>
+    <path d="M120 66l40 16v33c0 27-17 46-40 55-23-9-40-28-40-55V82z" fill="url(#shieldFill)" stroke="#8df596" stroke-opacity="0.95" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="120" cy="116" r="12" fill="none" stroke="#f4f4f5" stroke-width="4">
+      <animate attributeName="stroke-opacity" values="0.95;0.6;0.95" dur="3.2s" repeatCount="indefinite"/>
+    </circle>
+    <path d="M120 128v24" stroke="#f4f4f5" stroke-width="4" stroke-linecap="round"/>
+    <g>
+      <circle cx="182" cy="56" r="16" fill="#16b45e" stroke="#08100c" stroke-width="4"/>
+      <path d="M174 56l6 6 10-12" fill="none" stroke="#04120a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="182" cy="56" r="16" fill="none" stroke="#8df596" stroke-opacity="0.5">
+        <animate attributeName="r" values="16;23;16" dur="3s" repeatCount="indefinite"/>
+        <animate attributeName="stroke-opacity" values="0.5;0;0.5" dur="3s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+  </g>
 
-    <g transform="translate(272 204)">
+  <!-- Wordmark -->
+  <g font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+    <rect x="306" y="80" width="184" height="30" rx="15" fill="#5ee58b" fill-opacity="0.08" stroke="#5ee58b" stroke-opacity="0.3"/>
+    <circle cx="323" cy="95" r="3.5" fill="#5ee58b">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="334" y="99.5" fill="#8df596" font-size="10.5" font-weight="700" letter-spacing="1.5">RUST ENGINE · v1.0.0</text>
+
+    <rect x="306" y="126" width="8" height="46" rx="4" fill="#5ee58b"/>
+    <text x="330" y="164" fill="#f7f8f7" font-size="66" font-weight="650" letter-spacing="-0.5">IntelliFile</text>
+    <rect x="610" y="125" width="5" height="44" rx="2" fill="#5ee58b">
+      <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.46;0.5;0.96;1" dur="1.25s" repeatCount="indefinite"/>
+    </rect>
+
+    <text x="308" y="203" fill="#b7c7be" font-size="17.5" letter-spacing="0.2">Private offline file intelligence — Axum + Yew/WASM in a single ~5 MB executable</text>
+
+    <g transform="translate(308 228)">
       <g>
-        <rect width="168" height="34" rx="17" fill="#16b45e" fill-opacity="0.12" stroke="#16b45e" stroke-opacity="0.35"/>
-        <text x="84" y="22" text-anchor="middle" fill="#8df596" font-size="12" letter-spacing="0.8">PURE RUST ENGINE</text>
+        <rect width="146" height="36" rx="18" fill="#ffffff" fill-opacity="0.045" stroke="#ffffff" stroke-opacity="0.11"/>
+        <circle cx="17" cy="18" r="3" fill="#5ee58b"/>
+        <text x="29" y="22" fill="#dfe9e2" font-size="11" font-weight="600" letter-spacing="0.7">FTS5 SEARCH</text>
       </g>
-      <g transform="translate(180 0)">
-        <rect width="146" height="34" rx="17" fill="#ffffff" fill-opacity="0.045" stroke="#ffffff" stroke-opacity="0.10"/>
-        <text x="73" y="22" text-anchor="middle" fill="#ffffff" fill-opacity="0.72" font-size="12" letter-spacing="0.6">FTS5 SEARCH</text>
+      <g transform="translate(156 0)">
+        <rect width="186" height="36" rx="18" fill="#5ee58b" fill-opacity="0.08" stroke="#5ee58b" stroke-opacity="0.26">
+          <animate attributeName="stroke-opacity" values="0.26;0.62;0.26" dur="3.8s" begin="0.4s" repeatCount="indefinite"/>
+        </rect>
+        <circle cx="17" cy="18" r="3" fill="#5ee58b"/>
+        <text x="29" y="22" fill="#c9ffd9" font-size="11" font-weight="600" letter-spacing="0.7">AES-256-GCM VAULT</text>
       </g>
-      <g transform="translate(338 0)">
-        <rect width="176" height="34" rx="17" fill="#ffffff" fill-opacity="0.045" stroke="#ffffff" stroke-opacity="0.10"/>
-        <text x="88" y="22" text-anchor="middle" fill="#ffffff" fill-opacity="0.72" font-size="12" letter-spacing="0.6">AES-256-GCM VAULT</text>
+      <g transform="translate(352 0)">
+        <rect width="118" height="36" rx="18" fill="#ffffff" fill-opacity="0.045" stroke="#ffffff" stroke-opacity="0.11">
+          <animate attributeName="stroke-opacity" values="0.11;0.42;0.11" dur="3.8s" begin="0.9s" repeatCount="indefinite"/>
+        </rect>
+        <circle cx="17" cy="18" r="3" fill="#93c5fd"/>
+        <text x="29" y="22" fill="#dfe9e2" font-size="11" font-weight="600" letter-spacing="0.7">ARGON2ID</text>
       </g>
-      <g transform="translate(526 0)">
-        <rect width="144" height="34" rx="17" fill="#ffffff" fill-opacity="0.045" stroke="#ffffff" stroke-opacity="0.10"/>
-        <text x="72" y="22" text-anchor="middle" fill="#ffffff" fill-opacity="0.72" font-size="12" letter-spacing="0.6">100% OFFLINE</text>
+      <g transform="translate(480 0)">
+        <rect width="142" height="36" rx="18" fill="#ffffff" fill-opacity="0.045" stroke="#ffffff" stroke-opacity="0.11">
+          <animate attributeName="stroke-opacity" values="0.11;0.42;0.11" dur="3.8s" begin="1.4s" repeatCount="indefinite"/>
+        </rect>
+        <circle cx="17" cy="18" r="3" fill="#fcd34d"/>
+        <text x="29" y="22" fill="#dfe9e2" font-size="11" font-weight="600" letter-spacing="0.7">100% OFFLINE</text>
       </g>
     </g>
+
+    <g transform="translate(928 34)">
+      <rect width="222" height="36" rx="18" fill="#050806" fill-opacity="0.65" stroke="#ffffff" stroke-opacity="0.1"/>
+      <circle cx="19" cy="18" r="4" fill="#5ee58b">
+        <animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="19" cy="18" r="4" fill="none" stroke="#5ee58b" stroke-opacity="0.6">
+        <animate attributeName="r" values="4;11;4" dur="1.8s" repeatCount="indefinite"/>
+        <animate attributeName="stroke-opacity" values="0.6;0;0.6" dur="1.8s" repeatCount="indefinite"/>
+      </circle>
+      <text x="34" y="22" fill="#c8d6ce" font-size="11" letter-spacing="0.4" font-family="Consolas, monospace">127.0.0.1:8765 · live</text>
+    </g>
+  </g>
+
+  <!-- Animated data wave -->
+  <path d="M0 0" fill="none"/>
+  <use href="#wavePath" fill="none" stroke="#5ee58b" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="2 14" stroke-linecap="round">
+    <animate attributeName="stroke-dashoffset" from="0" to="-160" dur="5s" repeatCount="indefinite"/>
+  </use>
+  <g>
+    <circle r="3.2" fill="#5ee58b">
+      <animateMotion dur="8s" repeatCount="indefinite" begin="0s"><mpath href="#wavePath"/></animateMotion>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.9;1" dur="8s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="2.4" fill="#93c5fd">
+      <animateMotion dur="8s" repeatCount="indefinite" begin="2.7s"><mpath href="#wavePath"/></animateMotion>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.9;1" dur="8s" begin="2.7s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="2.6" fill="#fcd34d">
+      <animateMotion dur="8s" repeatCount="indefinite" begin="5.3s"><mpath href="#wavePath"/></animateMotion>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.9;1" dur="8s" begin="5.3s" repeatCount="indefinite"/>
+    </circle>
   </g>
 </svg>

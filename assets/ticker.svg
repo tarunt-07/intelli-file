@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="64" viewBox="0 0 1200 64" role="img" aria-labelledby="title desc">
+  <title id="title">IntelliFile capability ticker</title>
+  <desc id="desc">A smoothly scrolling strip of capabilities: FTS5 search, AES-256-GCM vault, Argon2id, pure Rust and WASM, host and origin guard, PBKDF2 600K, zero telemetry, single executable.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0a120e"/>
+      <stop offset="0.5" stop-color="#070c09"/>
+      <stop offset="1" stop-color="#0a120e"/>
+    </linearGradient>
+    <linearGradient id="fadeL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#070c09"/>
+      <stop offset="1" stop-color="#070c09" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fadeR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#070c09" stop-opacity="0"/>
+      <stop offset="1" stop-color="#070c09"/>
+    </linearGradient>
+    <clipPath id="clip">
+      <rect width="1200" height="64" rx="32"/>
+    </clipPath>
+    <g id="row" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" letter-spacing="1.4">
+      <circle cx="22" cy="32" r="3.5" fill="#5ee58b"/>
+      <text x="36" y="36.5" fill="#dfe9e2">FTS5 SEARCH</text>
+      <rect x="147" y="29" width="6" height="6" fill="#5ee58b" fill-opacity="0.55" transform="rotate(45 150 32)"/>
+
+      <text x="172" y="36.5" fill="#c9ffd9">AES-256-GCM VAULT</text>
+      <rect x="349" y="29" width="6" height="6" fill="#5ee58b" fill-opacity="0.55" transform="rotate(45 352 32)"/>
+
+      <text x="374" y="36.5" fill="#dfe9e2">ARGON2ID</text>
+      <rect x="471" y="29" width="6" height="6" fill="#5ee58b" fill-opacity="0.55" transform="rotate(45 474 32)"/>
+
+      <text x="496" y="36.5" fill="#bfe3ff">PURE RUST + WASM</text>
+      <rect x="663" y="29" width="6" height="6" fill="#5ee58b" fill-opacity="0.55" transform="rotate(45 666 32)"/>
+
+      <text x="688" y="36.5" fill="#dfe9e2">HOST + ORIGIN GUARD</text>
+      <rect x="882" y="29" width="6" height="6" fill="#5ee58b" fill-opacity="0.55" transform="rotate(45 885 32)"/>
+
+      <text x="907" y="36.5" fill="#fce9b0">PBKDF2 600K</text>
+      <rect x="1029" y="29" width="6" height="6" fill="#5ee58b" fill-opacity="0.55" transform="rotate(45 1032 32)"/>
+
+      <text x="1054" y="36.5" fill="#dfe9e2">ZERO TELEMETRY</text>
+      <rect x="1212" y="29" width="6" height="6" fill="#5ee58b" fill-opacity="0.55" transform="rotate(45 1215 32)"/>
+
+      <text x="1237" y="36.5" fill="#dfe9e2">SINGLE EXE</text>
+    </g>
+  </defs>
+
+  <rect width="1200" height="64" rx="32" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="1199" height="63" rx="31.5" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+
+  <g clip-path="url(#clip)">
+    <g>
+      <animateTransform attributeName="transform" type="translate" from="0 0" to="-1320 0" dur="34s" repeatCount="indefinite"/>
+      <use href="#row"/>
+      <use href="#row" x="1320"/>
+    </g>
+    <rect x="0" y="0" width="110" height="64" fill="url(#fadeL)"/>
+    <rect x="1090" y="0" width="110" height="64" fill="url(#fadeR)"/>
+  </g>
+</svg>

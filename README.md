@@ -1,14 +1,23 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="IntelliFile — private offline file intelligence, pure Rust engine" width="100%">
-</p>
-
-<h1 align="center">IntelliFile</h1>
-
-<p align="center">
-  <strong>Private, offline file search, gallery, vault and audit workspace — rewritten as a single Rust executable with a reactive WebAssembly UI.</strong>
+  <img src="assets/banner.svg" alt="IntelliFile — private offline file intelligence, pure Rust engine, v1.0.0" width="100%">
 </p>
 
 <p align="center">
+  <img src="assets/ticker.svg" alt="FTS5 search · AES-256-GCM vault · Argon2id · pure Rust + WASM · host and origin guard · PBKDF2 600K · zero telemetry · single executable" width="100%">
+</p>
+
+<p align="center">
+  <a href="dist/IntelliFile-windows-x64.zip"><img src="assets/btn-download.svg" alt="Download IntelliFile for Windows — v1.0.0 x64 zip" width="260" height="60"></a>
+  &nbsp;&nbsp;
+  <a href="docs/showcase.html"><img src="assets/btn-tour.svg" alt="Open the live animated interactive tour" width="260" height="60"></a>
+</p>
+
+<h3 align="center">Private, offline file search, gallery, vault and audit workspace — one Rust executable, reactive WebAssembly UI, zero network calls.</h3>
+
+<p align="center">
+  <a href="#live-workspace">Live workspace</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#vault-visually">Vault flow</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="docs/showcase.html">Interactive tour</a> ·
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
@@ -17,7 +26,7 @@
   <a href="#testing">Testing</a>
 </p>
 
----
+> **Every animation above is a local SVG** — no scripts, no external assets, no trackers. The ticker, terminal, diagrams and buttons all loop offline inside the repository.
 
 ## What is IntelliFile?
 
@@ -30,6 +39,50 @@ The entire stack was rewritten in **Rust**:
 - **Distribution:** `IntelliFile.exe` (~5 MB) with a ready-to-run Windows zip in [`dist/`](dist/) and reproducible source build.
 
 > **Try it without installing:** open [`docs/showcase.html`](docs/showcase.html) in any browser for an offline, self-contained interactive tour of the privacy gate, live search and secure vault share flow.
+
+## Live workspace
+
+<p align="center">
+  <img src="assets/terminal.svg" alt="Animated IntelliFile terminal: startup checks, bounded scanning progress, FTS5 search for vault with matching snippets, encrypted vault card with scrambling per-file key, privacy gate checklist and offline status bar" width="100%">
+</p>
+
+The animated terminal above shows the real flow: startup guards, bounded indexing, ranked search, one-time-key vault encryption and the privacy gate. The interactive tour goes further — type a query and it actually filters, seal a note with real WebCrypto, then decrypt it with the right key and watch a wrong key get rejected.
+
+**[Open the live animated tour →](docs/showcase.html)**
+
+## How it works
+
+<p align="center">
+  <img src="assets/pipeline.svg" alt="Animated local pipeline: folders flow through the bounded safe extractor into SQLite plus FTS5 and then into the Yew WebAssembly workspace, with limits for text, office parts, files per scan and depth" width="100%">
+</p>
+
+```text
+Browser (localhost only)
+  Yew 0.21 WASM UI ── same-origin /api/* + X-Auth-Token
+        │
+Rust server (Axum 0.8 / Tokio)
+  local_guard (Host + cookie + Origin) → security headers → handlers
+  scanner.rs  crypto.rs  db.rs
+        │
+SQLite (bundled) + FTS5  ──  %LOCALAPPDATA%\IntelliFileRust\intellifile.db
+```
+
+- `src/main.rs` — startup, router, guards, validation, embedded SPA serving
+- `src/db.rs` — schema, FTS5 triggers, search, sessions, audit, vault, analytics
+- `src/crypto.rs` — Argon2id, SHA-256, AES-256-GCM, PBKDF2 600k, share HTML
+- `src/scanner.rs` — bounded WalkDir indexer and text extraction
+- `ui/src/` — Yew client (`api.rs` fetch wrapper, `main.rs` views/state)
+- `ui/dist/` — production Trunk bundle compiled into the server
+
+Deep dive: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) covers lifecycle, schema, API routes, crypto container layout and indexing bounds.
+
+## Vault, visually
+
+<p align="center">
+  <img src="assets/vault-flow.svg" alt="Animated vault flow: plaintext document sealed locally with AES-256-GCM and PBKDF2 600,000 iterations, shared as ciphertext-only standalone HTML, then unlocked locally with WebCrypto using password plus one-time key" width="100%">
+</p>
+
+A random 32-byte file key encrypts each vault item with AES-256-GCM. That key is wrapped by a key derived from your vault password via PBKDF2-HMAC-SHA256 (600,000 iterations). The share HTML contains **only ciphertext and parameters** — the recipient needs the separate one-time Base64 key and the password, and decryption happens in their browser using WebCrypto. Wrong keys are rejected locally.
 
 ## Highlights
 
@@ -94,6 +147,23 @@ The entire stack was rewritten in **Rust**:
 
 Data is stored in `%LOCALAPPDATA%\IntelliFileRust\intellifile.db`. No installer or admin rights are required.
 
+<details>
+<summary><strong>Release package and checksum</strong></summary>
+
+```
+IntelliFile-windows-x64.zip
+  SHA-256: see dist/SHA256SUMS.txt
+
+Contains:
+  IntelliFile.exe          (~4.9 MB)
+  LICENSE                  (Apache-2.0)
+  QUICKSTART.txt
+  README.md
+  assets/                  (animated SVGs used by README.md)
+```
+
+</details>
+
 Optional environment variables:
 
 | Variable | Default | Purpose |
@@ -127,9 +197,9 @@ cargo build --release
 Or use the helper scripts:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1    # UI + server + dist zip
-powershell -ExecutionPolicy Bypass -File scripts\\api_suite.ps1     # API/security smoke tests
-powershell -ExecutionPolicy Bypass -File scripts\ui_test.ps1  # headless Chrome UI E2E
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1       # UI + server + dist zip
+powershell -ExecutionPolicy Bypass -File scripts\api_suite.ps1   # API/security smoke tests
+powershell -ExecutionPolicy Bypass -File scripts\ui_test.ps1     # headless Chrome UI E2E
 ```
 
 On Windows, `run.bat` starts the built executable from `dist\` or `target\release\`.
@@ -200,28 +270,6 @@ In **Secure vault**, choose a file, enter a vault password and encrypt it. Intel
 
 **Honest threat model:** IntelliFile protects a shared/local workspace boundary and vault artifacts; it is not a defense against malware or someone with full access to your Windows account. The SQLite database is not whole-database encrypted; only vault items are encrypted. Indexed source files retain their OS permissions. See [`docs/PRIVACY.md`](docs/PRIVACY.md) and [`SECURITY.md`](SECURITY.md).
 
-## Architecture at a glance
-
-```text
-Browser (localhost only)
-  Yew 0.21 WASM UI ── same-origin /api/* + X-Auth-Token
-        │
-Rust server (Axum 0.8 / Tokio)
-  local_guard (Host + cookie + Origin) → security headers → handlers
-  scanner.rs  crypto.rs  db.rs
-        │
-SQLite (bundled) + FTS5  ──  %LOCALAPPDATA%\IntelliFileRust\intellifile.db
-```
-
-- `src/main.rs` — startup, router, guards, validation, embedded SPA serving
-- `src/db.rs` — schema, FTS5 triggers, search, sessions, audit, vault, analytics
-- `src/crypto.rs` — Argon2id, SHA-256, AES-256-GCM, PBKDF2 600k, share HTML
-- `src/scanner.rs` — bounded WalkDir indexer and text extraction
-- `ui/src/` — Yew client (`api.rs` fetch wrapper, `main.rs` views/state)
-- `ui/dist/` — production Trunk bundle compiled into the server
-
-Deep dive: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) covers lifecycle, schema, API routes, crypto container layout and indexing bounds.
-
 ## Repository map
 
 ```text
@@ -231,14 +279,21 @@ Deep dive: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) covers lifecycle, sche
 │  ├─ ARCHITECTURE.md      Technical design and API reference
 │  ├─ PRIVACY.md           Full local privacy policy (v2026.1)
 │  └─ showcase.html        Interactive offline tour (single file)
+├─ assets/
+│  ├─ banner.svg           Animated hero header
+│  ├─ ticker.svg           Scrolling capability strip
+│  ├─ terminal.svg         Animated live workspace preview
+│  ├─ pipeline.svg         Indexing + search pipeline diagram
+│  ├─ vault-flow.svg       Encryption / share / unlock diagram
+│  ├─ btn-download.svg     Animated download button
+│  └─ btn-tour.svg         Animated tour button
 ├─ scripts/
 │  ├─ build.ps1            Build UI/server and package release zip
-│  ├─ api_suite.ps1    API/security smoke test (22 groups)
+│  ├─ api_suite.ps1        API/security smoke test (22 groups)
 │  ├─ smoke_test.py        Python smoke test client
 │  ├─ ui_test.ps1          Start server + headless Chrome CDP harness
 │  ├─ ui_test.mjs          UI E2E flow (13 groups)
 │  └─ verify_share.mjs     Node WebCrypto standalone-share verifier
-├─ assets/banner.svg       README banner
 ├─ dist/                   Ready-to-run Windows release zip + SHA-256
 ├─ .github/                Issue templates
 ├─ Cargo.toml              Server crate + workspace
@@ -252,13 +307,15 @@ Both suites start a throwaway server with a temporary data directory and non-def
 
 ```powershell
 # API + security smoke suite (22 groups)
-powershell -ExecutionPolicy Bypass -File scripts\\api_suite.ps1
+powershell -ExecutionPolicy Bypass -File scripts\api_suite.ps1
 
 # UI end-to-end in headless Chrome via CDP (13 groups)
 powershell -ExecutionPolicy Bypass -File scripts\ui_test.ps1
 ```
 
 The smoke suite covers local guards, headers, auth validation, lockout, privacy acceptance, folder scanning (including Unicode filenames and Office/PDF extraction), FTS filters/snippets/sorting, saved searches, history, storage analytics, vault encrypt/decrypt/share, password-change session revocation, audit scoping, admin role checks, cascade cleanup and logout. It also verifies the standalone share HTML decrypts correctly in Node WebCrypto. The UI suite drives registration, privacy consent, folder scan, search, gallery image preview, vault encryption/decryption download, storage, activity, maintenance and logout with zero browser errors.
+
+**Current verification:** 22/22 API-security groups passed, 13/13 UI groups passed, and the interactive showcase passed real WebCrypto encrypt/decrypt plus wrong-key rejection checks offline.
 
 ## Privacy
 
